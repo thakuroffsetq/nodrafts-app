@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors, fz, glow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
-import { getBiometricKind, type BiometricKind } from '@/services/biometrics';
+import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { useApp } from '@/state/app-context';
 
 import { BigButton } from './big-button';
@@ -21,16 +21,16 @@ export function BiometricOffer() {
   }, [offerBiometric]);
 
   const visible = offerBiometric && kind !== 'none';
-  const face = kind === 'face';
+  const method = kind === 'none' ? null : BIO_METHOD[kind];
 
   return (
     <Sheet visible={visible} onClose={dismissBiometricOffer}>
       <View style={styles.center}>
         <View style={[styles.badge, glow(Colors.plum, 0.18)]}>
-          <Icon name={face ? 'face-recognition' : 'fingerprint'} size={sz(52)} color={Colors.plum} />
+          <Icon name={method?.icon ?? 'fingerprint'} size={sz(52)} color={Colors.plum} />
         </View>
         <Text style={styles.title}>{t('bio.enableTitle')}</Text>
-        <Text style={styles.sub}>{t(face ? 'bio.enableFace' : 'bio.enableFp')}</Text>
+        <Text style={styles.sub}>{t('bio.enableUse', { method: method ? t(method.name) : '' })}</Text>
       </View>
       <View style={{ gap: Space.md }}>
         <BigButton

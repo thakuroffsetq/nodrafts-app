@@ -21,7 +21,7 @@ import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
-import { getBiometricKind, type BiometricKind } from '@/services/biometrics';
+import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
@@ -110,10 +110,10 @@ export default function ProfileScreen() {
 
               <View style={[styles.list, shadow]}>
                 <View style={[styles.listRow, styles.divider]}>
-                  <RowIcon icon={bioKind === 'face' ? 'face-recognition' : 'fingerprint'} />
+                  <RowIcon icon={bioKind === 'none' ? 'fingerprint' : BIO_METHOD[bioKind].icon} />
                   <View style={{ flex: 1, gap: 1 }}>
                     <Text style={styles.rowTitle}>
-                      {bioKind === 'none' ? t('profile.unlockNone') : t(bioKind === 'face' ? 'profile.unlock' : 'profile.unlockFp')}
+                      {bioKind === 'none' ? t('profile.unlockNone') : t('profile.unlockWith', { method: t(BIO_METHOD[bioKind].name) })}
                     </Text>
                     {/* the state in a word too, not only the switch */}
                     {bioKind !== 'none' && (
@@ -123,7 +123,7 @@ export default function ProfileScreen() {
                     )}
                   </View>
                   {bioKind !== 'none' && (
-                    <Toggle value={biometricEnabled} onChange={setBiometricEnabled} label={t(bioKind === 'face' ? 'profile.unlock' : 'profile.unlockFp')} />
+                    <Toggle value={biometricEnabled} onChange={setBiometricEnabled} label={t('profile.unlockWith', { method: t(BIO_METHOD[bioKind].name) })} />
                   )}
                 </View>
                 <LinkRow icon="lifebuoy" label={t('profile.support')} />

@@ -27,7 +27,7 @@ import { usePlay } from '@/components/use-play';
 import type { IconName } from '@/components/status';
 import { Colors, Font, fz, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
-import { authenticate, getBiometricKind, type BiometricKind } from '@/services/biometrics';
+import { authenticate, BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
@@ -150,13 +150,13 @@ function LockedPanel({
   onNotYou: () => void;
 }) {
   const { t } = useI18n();
-  const face = kind === 'face';
+  const method = kind === 'none' ? null : BIO_METHOD[kind];
   return (
     <View style={{ gap: Space.lg }}>
       <BigButton
         size="xl"
-        label={t(face ? 'login.face' : 'login.fingerprint')}
-        icon={face ? 'face-recognition' : 'fingerprint'}
+        label={t('login.useBio', { method: method ? t(method.name) : '' })}
+        icon={method?.icon ?? 'fingerprint'}
         onPress={onUnlock}
         loading={busy}
       />
@@ -298,8 +298,8 @@ function PasswordForm({
 
       {bioKind !== 'none' && (
         <BigButton
-          label={t(bioKind === 'face' ? 'login.face' : 'login.fingerprint')}
-          icon={bioKind === 'face' ? 'face-recognition' : 'fingerprint'}
+          label={t('login.useBio', { method: t(BIO_METHOD[bioKind].name) })}
+          icon={BIO_METHOD[bioKind].icon}
           variant="secondary"
           onPress={onBiometric}
         />
