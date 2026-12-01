@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { Colors, Font, fz, sz } from '@/constants/theme';
 import { useI18n } from '@/i18n';
+import { setBrowserChrome } from '@/services/browser-chrome';
 
 import { SoftGlow } from './soft-glow';
 import { Logo } from './logo';
@@ -34,6 +35,8 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
 
   useEffect(() => {
     if (ready && minElapsed) {
+      // the splash is leaving: the browser's status bar / toolbar take the app's colour
+      setBrowserChrome(Colors.bg);
       Animated.timing(fade, { toValue: 0, duration: 380, useNativeDriver: true }).start(() => setGone(true));
     }
   }, [ready, minElapsed, fade]);

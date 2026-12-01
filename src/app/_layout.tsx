@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BiometricOffer } from '@/components/biometric-offer';
 import { CelebrationHost } from '@/components/celebration-host';
 import { SplashOverlay } from '@/components/splash-overlay';
+import { setBrowserChrome } from '@/services/browser-chrome';
 import { Colors } from '@/constants/theme';
 import { I18nProvider, useI18n } from '@/i18n';
 import { AppProvider, useApp } from '@/state/app-context';
@@ -45,7 +46,10 @@ if (typeof document !== 'undefined' && !document.getElementById('nd-home-screen'
 if (typeof document !== 'undefined') {
   const vp = document.querySelector('meta[name="viewport"]');
   const content = vp?.getAttribute('content') ?? '';
-  if (vp && !content.includes('interactive-widget')) vp.setAttribute('content', `${content}, interactive-widget=resizes-content`);
+  // viewport-fit=cover: the page may use the whole screen (needed for the full-screen home-screen app)
+  if (vp && !content.includes('interactive-widget')) vp.setAttribute('content', `${content}, interactive-widget=resizes-content, viewport-fit=cover`);
+  // browser bars start plum (the splash is plum); the splash hands over to the app's grey when it fades
+  setBrowserChrome(Colors.plum);
 }
 
 function RootStack() {

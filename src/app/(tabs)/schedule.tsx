@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SoftGlow } from '@/components/soft-glow';
@@ -12,7 +12,8 @@ import { Appear } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
 import { ScreenHeader } from '@/components/screen-header';
-import { DayShiftsSheet, fmtDur, ShiftCard, ShiftChips, shortName, toMin } from '@/components/shift-timeline';
+import { DayShiftsSheet, fmtDur, ShiftCard, shortName, toMin } from '@/components/shift-timeline';
+import { fmtShort, ShiftRing } from '@/components/shift-ring';
 import { Bone, ListSkeleton, Shimmer } from '@/components/skeleton';
 import { STICKY_BAR_H, stickyScroll } from '@/components/sticky-bar';
 import { Frosted } from '@/components/frosted';
@@ -42,6 +43,12 @@ export default function ScheduleScreen() {
   const [loaded, setLoaded] = useState(false);
   const [weekOffset, setWeekOffset] = useState(0);
   const [today] = useState(() => new Date());
+  // a live clock for the Today card ("2 h 55 min left", Now → Next → Done): ticks every 30 s
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
   const [scrollY] = useState(() => new Animated.Value(0));
   const scrollRef = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
@@ -102,13 +109,15 @@ export default function ScheduleScreen() {
   const tomorrowISO = toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
   const shiftsOn = (iso: string) => shifts.filter((x) => x.date === iso).sort((a, b) => a.start.localeCompare(b.start));
   const todayShifts = shiftsOn(todayISO);
-  const nowMin = today.getHours() * 60 + today.getMinutes();
+  const nowDate = new Date(nowMs);
+  const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
   const phase = (x: Shift): 'done' | 'now' | 'later' => (toMin(x.end) <= nowMin ? 'done' : toMin(x.start) <= nowMin ? 'now' : 'later');
   // Hero = the shift happening now, else the next one, else the last one of the day.
   const hero = todayShifts.find((x) => phase(x) === 'now') ?? todayShifts.find((x) => phase(x) === 'later') ?? todayShifts[todayShifts.length - 1];
   const heroPhase = hero ? phase(hero) : 'later';
   // what comes after the hero shift: the "Next" line on the Today card
   const nextShift = hero ? todayShifts[todayShifts.indexOf(hero) + 1] : undefined;
+  const heroIndex = hero ? todayShifts.indexOf(hero) : 0;
 
   const days = useMemo(() => {
     const start = new Date(today);
@@ -121,6 +130,18 @@ export default function ScheduleScreen() {
   const fmtTime = (hhmm: string) => {
     const [h, m] = hhmm.split(':').map(Number);
     return new Date(2000, 0, 1, h, m).toLocaleTimeString(localeTag(lang), { hour: 'numeric', minute: '2-digit' });
+  };
+  /** "1:00 – 5:00 PM" (AM/PM once when both ends share it) */
+  const fmtSpan = (a: string, b: string) => {
+    // minutes only when needed: "1 – 5 PM", "8 AM – 12 PM", "7:30 – 11:45 AM"
+    const one = (hhmm: string) => {
+      const [h, m] = hhmm.split(':').map(Number);
+      return new Date(2000, 0, 1, h, m).toLocaleTimeString(localeTag(lang), m ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' });
+    };
+    const x = one(a);
+    const y = one(b);
+    const sx = x.slice(x.indexOf(' '));
+    return sx === y.slice(y.indexOf(' ')) ? `${x.slice(0, x.indexOf(' '))} – ${y}` : `${x} – ${y}`;
   };
   const hours = (s: Shift) => {
     const [sh, sm] = s.start.split(':').map(Number);
@@ -229,62 +250,79 @@ export default function ScheduleScreen() {
                         <View style={[styles.todayShadow, glow(Colors.plum, 0.25)]}>
                           <LinearGradient colors={['#5E2766', Colors.plum, '#31103A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
                             <SoftGlow width={sz(320)} color="#C480CE" opacity={0.42} style={styles.todayBlob} />
-                            <View style={styles.todayIllo}>
-                              <DateIllo day={today.getDate()} size={sz(88)} />
-                            </View>
-                            <View style={styles.todayLabelRow}>
-                              <Text style={styles.todayLabel}>{t('schedule.today').toUpperCase()}</Text>
-                              {todayShifts.length > 1 && (
-                                <Text style={styles.todayLabel}>· {t('schedule.shifts', { n: todayShifts.length }).toUpperCase()}</Text>
-                              )}
-                              {todayShifts.length > 1 && (
+
+                            {/* header: which shift of the day + Now/Next, and the calendar */}
+                            <View style={styles.todayTop}>
+                              <View style={{ flex: 1, gap: sz(8) }}>
+                                <Text style={styles.todayLabel} numberOfLines={1}>
+                                  {t('schedule.today').toUpperCase()}
+                                  {todayShifts.length > 1 ? ` · ${t('schedule.shiftOf', { i: heroIndex + 1, n: todayShifts.length }).toUpperCase()}` : ''}
+                                </Text>
                                 <View style={[styles.phasePill, heroPhase === 'now' && styles.phasePillNow]}>
                                   {heroPhase === 'now' && <View style={styles.liveDot} />}
                                   <Text style={styles.phaseText}>
                                     {t(heroPhase === 'now' ? 'schedule.now' : heroPhase === 'later' ? 'schedule.next' : 'schedule.dayDone')}
                                   </Text>
                                 </View>
-                              )}
-                            </View>
-                            <Text style={styles.todayTime}>{fmtTime(hero.start)}</Text>
-                            <Text style={styles.todayEnd}>→ {fmtTime(hero.end)}</Text>
-                            {heroHotel && (
-                              <View style={styles.todayHotel}>
-                                <HotelLogo hotel={heroHotel} size={sz(26)} round />
-                                <Text style={styles.todayHotelText} numberOfLines={1}>
-                                  {heroHotel.name}
-                                </Text>
                               </View>
-                            )}
+                              <DateIllo day={today.getDate()} size={sz(68)} />
+                            </View>
 
-                            {/* Several shifts: the day as one bar (now marker), then where to go next */}
-                            {todayShifts.length > 1 && (
-                              <View style={styles.timeline}>
-                                <ShiftChips dark shifts={todayShifts} hotelOf={hotelOf} nowMin={nowMin} />
-                                {nextShift ? (
-                                  (() => {
-                                    const nh = hotelOf(nextShift.hotelId);
-                                    const gap = toMin(nextShift.start) - toMin(hero.end);
-                                    const moves = nextShift.hotelId !== hero.hotelId;
-                                    return (
-                                      <View style={styles.nextRow}>
-                                        <Text style={styles.nextLabel}>{t('schedule.next').toUpperCase()}</Text>
-                                        <Text style={styles.nextTime}>{fmtTime(nextShift.start)}</Text>
-                                        {nh && <HotelLogo hotel={nh} size={sz(20)} round />}
-                                        <Text style={styles.nextText} numberOfLines={1}>
-                                          {moves ? shortName(nh) + ' · ' : ''}
-                                          {gap > 0 ? t('schedule.break', { d: fmtDur(gap) }) : t('schedule.noBreak')}
-                                        </Text>
-                                        {moves && <Icon name="map-marker-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
-                                      </View>
-                                    );
-                                  })()
-                                ) : (
-                                  <View style={styles.nextRow}>
-                                    <Icon name="check-circle-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />
-                                    <Text style={styles.nextText}>{t('schedule.lastShift')}</Text>
+                            {/* the time and where, with the shift's progress ring beside them */}
+                            <View style={styles.todayMain}>
+                              <View style={{ flex: 1, minWidth: 0 }}>
+                                {(() => {
+                                  const span = fmtSpan(hero.start, hero.end);
+                                  // longer spans step down a size so they always fit on one line
+                                  const size = span.length <= 8 ? 38 : span.length <= 13 ? 30 : 24;
+                                  return (
+                                    <Text style={[styles.todayTime, { fontSize: fz(size) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                                      {span}
+                                    </Text>
+                                  );
+                                })()}
+                                {heroHotel && (
+                                  <View style={styles.todayHotel}>
+                                    <HotelLogo hotel={heroHotel} size={sz(24)} round />
+                                    <Text style={styles.todayHotelText} numberOfLines={1}>
+                                      {heroHotel.name}
+                                    </Text>
                                   </View>
                                 )}
+                              </View>
+                              {heroPhase === 'now' ? (
+                                <ShiftRing
+                                  frac={(nowMin - toMin(hero.start)) / (toMin(hero.end) - toMin(hero.start))}
+                                  time={fmtShort(Math.max(0, toMin(hero.end) - nowMin))}
+                                  caption={t('schedule.leftShort')}
+                                />
+                              ) : heroPhase === 'later' ? (
+                                <ShiftRing frac={0} time={fmtShort(Math.max(0, toMin(hero.start) - nowMin))} caption={t('schedule.toStart')} />
+                              ) : (
+                                <ShiftRing frac={1} done />
+                              )}
+                            </View>
+
+                            {/* what comes next (only when there is a next shift) */}
+                            {heroPhase !== 'done' && nextShift && (
+                              <View style={styles.todayPanel}>
+                                {(() => {
+                                  const nh = hotelOf(nextShift.hotelId);
+                                  const gap = toMin(nextShift.start) - toMin(hero.end);
+                                  const moves = nextShift.hotelId !== hero.hotelId;
+                                  return (
+                                    <View style={styles.nextRow}>
+                                      <Text style={styles.nextLabel}>{t('schedule.next').toUpperCase()}</Text>
+                                      <Text style={styles.nextTime}>{fmtTime(nextShift.start)}</Text>
+                                      {nh && <HotelLogo hotel={nh} size={sz(20)} round />}
+                                      <Text style={styles.nextText} numberOfLines={1}>
+                                        {moves ? shortName(nh) + ' · ' : ''}
+                                        {gap > 0 ? t('schedule.break', { d: fmtDur(gap) }) : t('schedule.noBreak')}
+                                      </Text>
+                                      {moves && <Icon name="map-marker-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
+                                    </View>
+                                  );
+                                })()}
                               </View>
                             )}
                             <Pressable
@@ -442,45 +480,38 @@ const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg, gap: Space.xl },
 
   todayShadow: { borderRadius: Radius.xl },
-  today: { borderRadius: Radius.xl, padding: Space.xl, overflow: 'hidden', minHeight: sz(200) },
+  today: { borderRadius: Radius.xl, padding: Space.xl, overflow: 'hidden' },
   todayBlob: { position: 'absolute', right: -sz(90), top: -sz(90) },
-  todayIllo: { position: 'absolute', right: Space.lg, top: Space.lg },
-  todayLabelRow: { flexDirection: 'row', alignItems: 'center', gap: sz(6), flexWrap: 'wrap', paddingRight: sz(96) },
+  todayTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
   todayLabel: { ...Type.overline, color: 'rgba(255,255,255,0.65)' },
   phasePill: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 5,
-    height: sz(22),
-    paddingHorizontal: sz(8),
-    borderRadius: sz(11),
+    height: sz(24),
+    paddingHorizontal: sz(10),
+    borderRadius: sz(12),
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
   phasePillNow: { backgroundColor: 'rgba(61,220,132,0.22)' },
   liveDot: { width: sz(6), height: sz(6), borderRadius: 3, backgroundColor: Colors.glowGreen, boxShadow: '0 0 6px #3DDC84' } as object,
-  phaseText: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.4, color: Colors.white },
-  timeline: { marginTop: Space.lg, paddingTop: Space.lg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)' },
-  nextRow: { flexDirection: 'row', alignItems: 'center', gap: sz(8), marginTop: Space.md },
+  phaseText: { fontFamily: Font.semibold, fontSize: fz(12), letterSpacing: 0.3, color: Colors.white },
+  todayTime: { fontFamily: Font.bold, letterSpacing: Platform.OS === 'ios' ? 0 : -1.2, color: Colors.white },
+  todayMain: { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginTop: Space.md },
+  todayHotel: { flexDirection: 'row', alignItems: 'center', gap: sz(8), marginTop: Space.sm },
+  todayHotelText: { flexShrink: 1, fontFamily: Font.semibold, fontSize: fz(16), color: Colors.white },
+  todayPanel: {
+    marginTop: Space.lg,
+    paddingVertical: Space.sm + 2,
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.md,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+  },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: sz(8) },
   nextLabel: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.8, color: 'rgba(255,255,255,0.6)' },
   nextTime: { fontFamily: Font.bold, fontSize: fz(15), color: Colors.white, fontVariant: ['tabular-nums'] },
   nextText: { flexShrink: 1, fontFamily: Font.medium, fontSize: fz(14), color: 'rgba(255,255,255,0.85)' },
-  todayTime: { fontFamily: Font.bold, fontSize: fz(44), letterSpacing: -1.5, color: Colors.white, marginTop: Space.sm },
-  todayEnd: { fontFamily: Font.medium, fontSize: fz(20), color: 'rgba(255,255,255,0.75)' },
-  todayHotel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    marginTop: Space.lg,
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-    paddingLeft: 5,
-    paddingRight: Space.md,
-    height: sz(36),
-    borderRadius: Radius.pill,
-  },
-  todayHotelText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.white },
 
   off: { flexDirection: 'row', alignItems: 'center', gap: Space.lg, backgroundColor: Colors.card, borderRadius: Radius.xl, padding: Space.xl },
   offLabel: { ...Type.overline, color: Colors.inkFaint },
