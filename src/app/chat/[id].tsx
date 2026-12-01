@@ -92,7 +92,7 @@ export default function ChatThreadScreen() {
   return (
     // web: size to the area above the keyboard so the header never gets pushed off-screen
     <BlurHost>
-      <View style={[styles.root, kbViewport && { height: kbViewport.height, flex: undefined }]}>
+      <View style={[styles.root, kbViewport && { height: kbViewport.height, flex: undefined, transform: [{ translateY: kbViewport.top }] }]}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
           {/* The keyboard padding only moves in-flow children: this inner view shrinks, and the
               absolutely-placed list, header and composer are positioned inside it. */}

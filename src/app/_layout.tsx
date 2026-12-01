@@ -23,6 +23,14 @@ if (typeof document !== 'undefined' && !document.getElementById('nd-no-scrollbar
   document.head.appendChild(style);
 }
 
+// Web on Android Chrome: resize the page for the on-screen keyboard (like a native app) instead of
+// sliding the visible area down over it — otherwise headers vanish above a typing field.
+if (typeof document !== 'undefined') {
+  const vp = document.querySelector('meta[name="viewport"]');
+  const content = vp?.getAttribute('content') ?? '';
+  if (vp && !content.includes('interactive-widget')) vp.setAttribute('content', `${content}, interactive-widget=resizes-content`);
+}
+
 function RootStack() {
   const { boot } = useApp();
   const { ready } = useI18n();

@@ -470,6 +470,8 @@ const styles = StyleSheet.create({
   } as object,
   input: {
     flex: 1,
+    // web: an <input> has a built-in minimum width; without this it pushes the eye button out of the field
+    minWidth: 0,
     height: '100%',
     fontFamily: Font.medium,
     fontSize: fz(18),
