@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#441949",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Use Face ID to log in to noDrafts quickly."
@@ -38,7 +38,7 @@
         {
           "backgroundColor": "#441949",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ],
       "expo-localization",

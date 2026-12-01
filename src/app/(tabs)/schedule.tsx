@@ -11,6 +11,7 @@ import { Appear } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
 import { ScreenHeader } from '@/components/screen-header';
+import { DayShiftsSheet, fmtDur, ShiftCard, ShiftChips, shortName, toMin } from '@/components/shift-timeline';
 import { Bone, ListSkeleton, Shimmer } from '@/components/skeleton';
 import { STICKY_BAR_H, stickyScroll } from '@/components/sticky-bar';
 import { Frosted } from '@/components/frosted';
@@ -29,6 +30,7 @@ import { useFitScroll } from '@/hooks/use-fit-scroll';
 
 /** "When do I work today?" first, then a simple list for the week. */
 const WEEK_H = sz(64); // pinned week switcher row
+const FOLD = 2; // shift cards shown per day before "View all"
 const PANEL_FADE = 8; // soft bottom edge of the pinned panel
 
 export default function ScheduleScreen() {
@@ -67,6 +69,25 @@ export default function ScheduleScreen() {
   const [prevTaps, prevTap] = usePlay();
   const [dir, setDir] = useState<'left' | 'right'>('right');
   const [nextTaps, nextTap] = usePlay();
+  // tap a day → its shifts in a sheet (the day is kept while the sheet animates closed)
+  const [sheetDay, setSheetDay] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // busy days show 2 shift cards, "View all" unfolds the rest in place
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggleDay = (iso: string) => {
+    haptic.select();
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(iso)) next.delete(iso);
+      else next.add(iso);
+      return next;
+    });
+  };
+  const openDay = (iso: string) => {
+    haptic.tap();
+    setSheetDay(iso);
+    setSheetOpen(true);
+  };
 
   useEffect(() => {
     if (user)
@@ -80,15 +101,13 @@ export default function ScheduleScreen() {
   const tomorrowISO = toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
   const shiftsOn = (iso: string) => shifts.filter((x) => x.date === iso).sort((a, b) => a.start.localeCompare(b.start));
   const todayShifts = shiftsOn(todayISO);
-  const toMin = (hhmm: string) => {
-    const [h, m] = hhmm.split(':').map(Number);
-    return h * 60 + m;
-  };
   const nowMin = today.getHours() * 60 + today.getMinutes();
   const phase = (x: Shift): 'done' | 'now' | 'later' => (toMin(x.end) <= nowMin ? 'done' : toMin(x.start) <= nowMin ? 'now' : 'later');
   // Hero = the shift happening now, else the next one, else the last one of the day.
   const hero = todayShifts.find((x) => phase(x) === 'now') ?? todayShifts.find((x) => phase(x) === 'later') ?? todayShifts[todayShifts.length - 1];
   const heroPhase = hero ? phase(hero) : 'later';
+  // what comes after the hero shift: the "Next" line on the Today card
+  const nextShift = hero ? todayShifts[todayShifts.indexOf(hero) + 1] : undefined;
 
   const days = useMemo(() => {
     const start = new Date(today);
@@ -112,6 +131,16 @@ export default function ScheduleScreen() {
   const weekTotal = days.reduce((sum, d) => sum + shiftsOn(toISODate(d)).reduce((a, x) => a + hours(x), 0), 0);
   const heroHotel = hero ? hotelOf(hero.hotelId) : undefined;
   const fmtDay = (d: Date) => d.toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' });
+
+  const sheetShifts = sheetDay ? shiftsOn(sheetDay) : [];
+  const sheetTitle = sheetDay
+    ? (() => {
+        const [y, m, dd] = sheetDay.split('-').map(Number);
+        const d = new Date(y, m - 1, dd);
+        const s2 = d.toLocaleDateString(localeTag(lang), { weekday: 'long', month: 'short', day: 'numeric' });
+        return s2.charAt(0).toUpperCase() + s2.slice(1);
+      })()
+    : '';
 
   const panelAt = hero ? Math.min(pillAt, weekAt) : weekAt;
   const panelIn = scrollY.interpolate({ inputRange: [panelAt - 24, panelAt], outputRange: [0, 1], extrapolate: 'clamp' });
@@ -194,7 +223,11 @@ export default function ScheduleScreen() {
                   <View onLayout={(e) => setCardBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
                     <Appear from="scale">
                       {hero ? (
-                        <View style={[styles.today, glow(Colors.plum, 0.25)]}>
+                        <PressableScale
+                          onPress={() => openDay(todayISO)}
+                          style={[styles.today, glow(Colors.plum, 0.25)]}
+                          accessibilityRole="button"
+                          accessibilityHint={t('schedule.dayDetails')}>
                           <LinearGradient
                             colors={['#5E2766', Colors.plum, '#31103A']}
                             start={{ x: 0, y: 0 }}
@@ -228,31 +261,37 @@ export default function ScheduleScreen() {
                             </View>
                           )}
 
-                          {/* The whole day at a glance when it's split into several shifts */}
+                          {/* Several shifts: the day as one bar (now marker), then where to go next */}
                           {todayShifts.length > 1 && (
                             <View style={styles.timeline}>
-                              {todayShifts.map((x, i) => {
-                                const p = phase(x);
-                                const h = hotelOf(x.hotelId);
-                                const isHero = x.id === hero.id;
-                                return (
-                                  <View key={x.id} style={[styles.tlRow, isHero && styles.tlRowHero]}>
-                                    <View style={styles.tlRail}>
-                                      <View style={[styles.tlDot, p === 'done' && styles.tlDotDone, p === 'now' && styles.tlDotNow]}>
-                                        {p === 'done' && <Icon name="check" size={sz(10)} color={Colors.plum} strokeWidth={3.4} />}
-                                      </View>
-                                      {i < todayShifts.length - 1 && <View style={styles.tlLine} />}
+                              <ShiftChips dark shifts={todayShifts} hotelOf={hotelOf} nowMin={nowMin} />
+                              {nextShift ? (
+                                (() => {
+                                  const nh = hotelOf(nextShift.hotelId);
+                                  const gap = toMin(nextShift.start) - toMin(hero.end);
+                                  const moves = nextShift.hotelId !== hero.hotelId;
+                                  return (
+                                    <View style={styles.nextRow}>
+                                      <Text style={styles.nextLabel}>{t('schedule.next').toUpperCase()}</Text>
+                                      <Text style={styles.nextTime}>{fmtTime(nextShift.start)}</Text>
+                                      {nh && <HotelLogo hotel={nh} size={sz(20)} round />}
+                                      <Text style={styles.nextText} numberOfLines={1}>
+                                        {moves ? shortName(nh) + ' · ' : ''}
+                                        {gap > 0 ? t('schedule.break', { d: fmtDur(gap) }) : t('schedule.noBreak')}
+                                      </Text>
+                                      {moves && <Icon name="map-marker-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
                                     </View>
-                                    <Text style={[styles.tlTime, p === 'done' && styles.tlDone]}>
-                                      {fmtTime(x.start)} – {fmtTime(x.end)}
-                                    </Text>
-                                    {h && <HotelLogo hotel={h} size={sz(22)} round />}
-                                  </View>
-                                );
-                              })}
+                                  );
+                                })()
+                              ) : (
+                                <View style={styles.nextRow}>
+                                  <Icon name="check-circle-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />
+                                  <Text style={styles.nextText}>{t('schedule.lastShift')}</Text>
+                                </View>
+                              )}
                             </View>
                           )}
-                        </View>
+                        </PressableScale>
                       ) : (
                         <View style={[styles.off, shadow]}>
                           <Illo name="couch" size={sz(72)} tint={Colors.green} />
@@ -280,34 +319,52 @@ export default function ScheduleScreen() {
                         : iso === tomorrowISO
                           ? t('schedule.tomorrow')
                           : d.toLocaleDateString(localeTag(lang), { weekday: 'long' });
+                      const total = list.reduce((a, x) => a + toMin(x.end) - toMin(x.start), 0);
                       return (
+                        // each shift is a calendar-style card; busy days fold after FOLD with "View all"
                         <View
                           key={iso}
-                          style={[styles.day, i < 6 && styles.divider, list.length > 1 && { alignItems: 'flex-start' }, past && { opacity: 0.45 }]}>
+                          style={[styles.day, i < 6 && styles.divider, list.length > 0 && { alignItems: 'flex-start' }, past && { opacity: 0.45 }]}>
                           <View style={[styles.dateBox, isToday && styles.dateBoxToday]}>
                             <Text style={[styles.dateDow, isToday && { color: 'rgba(255,255,255,0.75)' }]}>
                               {d.toLocaleDateString(localeTag(lang), { weekday: 'short' }).toUpperCase().replace('.', '')}
                             </Text>
                             <Text style={[styles.dateNum, isToday && { color: Colors.white }]}>{d.getDate()}</Text>
                           </View>
-                          <View style={{ flex: 1, gap: sz(6) }}>
+                          <View style={{ flex: 1, gap: sz(7) }}>
                             <View style={styles.dayHead}>
-                              <Text style={styles.dayName}>{name.charAt(0).toUpperCase() + name.slice(1)}</Text>
-                              {list.length > 1 && <Tag size="sm" label={t('schedule.shifts', { n: list.length })} tint={Colors.violet} />}
+                              <Text style={styles.dayName} numberOfLines={1}>
+                                {name.charAt(0).toUpperCase() + name.slice(1)}
+                              </Text>
                               {list.length === 0 && <Tag size="sm" icon="sofa-outline" label={t('schedule.off')} tint={Colors.green} />}
-                            </View>
-                            {/* one line per shift: hotel + time — scales to any number of shifts */}
-                            {list.map((x) => {
-                              const h = hotelOf(x.hotelId);
-                              return (
-                                <View key={x.id} style={styles.shiftRow}>
-                                  {h && <HotelLogo hotel={h} size={sz(20)} round />}
-                                  <Text style={styles.shiftTime}>
-                                    {fmtTime(x.start)} – {fmtTime(x.end)}
-                                  </Text>
+                              {list.length > 0 && (
+                                <View style={styles.dayTotal}>
+                                  <Text style={styles.dayTotalText}>{fmtDur(total)}</Text>
                                 </View>
-                              );
-                            })}
+                              )}
+                            </View>
+                            {list.length > 0 && (
+                              <>
+                                {/* calendar-style cards, one per shift; tap one for the day's breaks and moves */}
+                                {(list.length > FOLD && !expanded.has(iso) ? list.slice(0, FOLD) : list).map((x) => (
+                                  <ShiftCard
+                                    key={x.id}
+                                    shift={x}
+                                    hotel={hotelOf(x.hotelId)}
+                                    nowMin={isToday ? nowMin : undefined}
+                                    onPress={() => openDay(iso)}
+                                  />
+                                ))}
+                                {list.length > FOLD && (
+                                  <PressableScale onPress={() => toggleDay(iso)} style={styles.viewAll} accessibilityRole="button">
+                                    <Text style={styles.viewAllText}>
+                                      {expanded.has(iso) ? t('schedule.showLess') : t('schedule.viewAll', { n: list.length })}
+                                    </Text>
+                                    <Icon name={expanded.has(iso) ? 'chevron-up' : 'chevron-down'} size={sz(16)} color={Colors.inkSoft} />
+                                  </PressableScale>
+                                )}
+                              </>
+                            )}
                           </View>
                         </View>
                       );
@@ -357,6 +414,7 @@ export default function ScheduleScreen() {
             </PressableScale>
           </Animated.View>
         )}
+        <DayShiftsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} title={sheetTitle} shifts={sheetShifts} hotelOf={hotelOf} fmtTime={fmtTime} />
         {weekPinned && (
           // full-width layer that centres the switcher in the same column as the page (wide screens / web)
           <Animated.View pointerEvents="box-none" style={[styles.weekPinned, { top: insets.top + STICKY_BAR_H, opacity: weekIn }]}>
@@ -398,24 +456,11 @@ const styles = StyleSheet.create({
   phasePillNow: { backgroundColor: 'rgba(61,220,132,0.22)' },
   liveDot: { width: sz(6), height: sz(6), borderRadius: 3, backgroundColor: Colors.glowGreen, boxShadow: '0 0 6px #3DDC84' } as object,
   phaseText: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.4, color: Colors.white },
-  timeline: { marginTop: Space.lg, paddingTop: Space.md, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', gap: 2 },
-  tlRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, height: sz(34), paddingHorizontal: sz(8), borderRadius: sz(10) },
-  tlRowHero: { backgroundColor: 'rgba(255,255,255,0.10)' },
-  tlRail: { width: sz(14), alignItems: 'center', alignSelf: 'stretch', justifyContent: 'center' },
-  tlDot: {
-    width: sz(14),
-    height: sz(14),
-    borderRadius: sz(7),
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tlDotDone: { backgroundColor: 'rgba(255,255,255,0.85)', borderColor: 'rgba(255,255,255,0.85)' },
-  tlDotNow: { backgroundColor: Colors.glowGreen, borderColor: Colors.glowGreen, boxShadow: '0 0 8px #3DDC84' } as object,
-  tlLine: { position: 'absolute', top: sz(24), bottom: -12, width: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.18)' },
-  tlTime: { flex: 1, fontFamily: Font.semibold, fontSize: fz(14), color: Colors.white, fontVariant: ['tabular-nums'] },
-  tlDone: { color: 'rgba(255,255,255,0.5)', textDecorationLine: 'line-through' },
+  timeline: { marginTop: Space.lg, paddingTop: Space.lg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)' },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: sz(8), marginTop: Space.md },
+  nextLabel: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.8, color: 'rgba(255,255,255,0.6)' },
+  nextTime: { fontFamily: Font.bold, fontSize: fz(15), color: Colors.white, fontVariant: ['tabular-nums'] },
+  nextText: { flexShrink: 1, fontFamily: Font.medium, fontSize: fz(14), color: 'rgba(255,255,255,0.85)' },
   todayTime: { fontFamily: Font.bold, fontSize: fz(44), letterSpacing: -1.5, color: Colors.white, marginTop: Space.sm },
   todayEnd: { fontFamily: Font.medium, fontSize: fz(20), color: 'rgba(255,255,255,0.75)' },
   todayHotel: {
@@ -459,10 +504,24 @@ const styles = StyleSheet.create({
   dateBoxToday: { backgroundColor: Colors.plum, borderColor: Colors.plum },
   dateDow: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.6, color: Colors.inkFaint },
   dateNum: { fontFamily: Font.bold, fontSize: fz(20), color: Colors.ink, marginTop: -2 },
-  dayHead: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, flexWrap: 'wrap' },
-  dayName: { ...Type.bodyStrong, color: Colors.ink },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  dayTotal: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 2 },
+  viewAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: sz(4),
+    height: sz(40),
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.hairline,
+    backgroundColor: Colors.card,
+  },
+  viewAllText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.inkSoft },
+  dayTotalText: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.inkSoft, fontVariant: ['tabular-nums'] },
+  dayName: { ...Type.bodyStrong, color: Colors.ink, flexShrink: 1 },
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  shiftTime: { ...Type.callout, color: Colors.inkSoft },
+  shiftTime: { ...Type.callout, color: Colors.inkSoft, flexShrink: 1 },
   pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 30 },
   pill: {
     flexDirection: 'row',

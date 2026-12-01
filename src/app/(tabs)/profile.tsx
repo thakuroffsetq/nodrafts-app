@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Switch, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '@/components/big-button';
 import { Card, SectionLabel } from '@/components/card';
@@ -9,6 +9,7 @@ import { HotelSwitchSheet } from '@/components/hotel-switch-sheet';
 import { HotelLogo } from '@/components/hotel-logo';
 import { Icon } from '@/components/icon';
 import { LanguageSwitch } from '@/components/language-switch';
+import { Logo } from '@/components/logo';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
 import { ScreenHeader } from '@/components/screen-header';
@@ -16,6 +17,7 @@ import { StickyBar, stickyScroll } from '@/components/sticky-bar';
 import type { IconName } from '@/components/status';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
+import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
@@ -109,19 +111,19 @@ export default function ProfileScreen() {
               <View style={[styles.list, shadow]}>
                 <View style={[styles.listRow, styles.divider]}>
                   <RowIcon icon={bioKind === 'face' ? 'face-recognition' : 'fingerprint'} />
-                  <Text style={[styles.rowTitle, { flex: 1 }]}>
-                    {bioKind === 'none' ? t('profile.unlockNone') : t(bioKind === 'face' ? 'profile.unlock' : 'profile.unlockFp')}
-                  </Text>
+                  <View style={{ flex: 1, gap: 1 }}>
+                    <Text style={styles.rowTitle}>
+                      {bioKind === 'none' ? t('profile.unlockNone') : t(bioKind === 'face' ? 'profile.unlock' : 'profile.unlockFp')}
+                    </Text>
+                    {/* the state in a word too, not only the switch */}
+                    {bioKind !== 'none' && (
+                      <Text style={[styles.rowState, { color: biometricEnabled ? Colors.plum : Colors.inkFaint }]}>
+                        {t(biometricEnabled ? 'common.on' : 'common.off')}
+                      </Text>
+                    )}
+                  </View>
                   {bioKind !== 'none' && (
-                    <Switch
-                      value={biometricEnabled}
-                      onValueChange={(on) => {
-                        haptic.select();
-                        setBiometricEnabled(on);
-                      }}
-                      trackColor={{ true: Colors.plum, false: '#DAD8DF' }}
-                      thumbColor={Colors.white}
-                    />
+                    <Toggle value={biometricEnabled} onChange={setBiometricEnabled} label={t(bioKind === 'face' ? 'profile.unlock' : 'profile.unlockFp')} />
                   )}
                 </View>
                 <LinkRow icon="lifebuoy" label={t('profile.support')} />
@@ -130,7 +132,11 @@ export default function ProfileScreen() {
               </View>
 
               <BigButton label={t('profile.logout')} icon="logout" variant="danger" onPress={confirmLogout} />
-              <Text style={styles.version}>noDrafts · v1.0.0 · {user.email}</Text>
+              {/* quiet brand sign-off at the end of the settings */}
+              <View style={styles.signoff}>
+                <Logo size={sz(18)} color={Colors.inkFaint} />
+                <Text style={styles.version}>v1.0.0 · {user.email}</Text>
+              </View>
             </View>
           </Animated.ScrollView>
         </BlurTarget>
@@ -183,5 +189,7 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
   rowIcon: { width: sz(40), height: sz(40), borderRadius: sz(12), backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { ...Type.bodyStrong, fontFamily: Font.medium, color: Colors.ink },
+  rowState: { fontFamily: Font.semibold, fontSize: fz(13) },
+  signoff: { alignItems: 'center', gap: Space.sm, marginTop: Space.md, opacity: 0.8 },
   version: { ...Type.caption, color: Colors.inkFaint, textAlign: 'center' },
 });

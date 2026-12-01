@@ -16,6 +16,7 @@ import { haptic } from '@/services/haptics';
 
 import { ConfettiBurst } from './confetti';
 import { Illo } from './illo';
+import { Logo } from './logo';
 import { useReducedMotion } from './motion';
 
 const BIG = sz(176);
@@ -152,6 +153,10 @@ export function AllDoneMoment({
         ]}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.sub}>{sub}</Text>
+        {/* the day is done — the one moment that's about the app, so it signs it */}
+        <View style={styles.brand}>
+          <Logo size={sz(16)} color={Colors.plum} />
+        </View>
       </Animated.View>
     </View>
   );
@@ -168,6 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(61,220,132,0.16)',
     boxShadow: '0 0 60px rgba(61,220,132,0.45)',
   } as object,
+  brand: { marginTop: Space.md, opacity: 0.55 },
   words: { position: 'absolute', left: Space.xl, right: Space.xl, alignItems: 'center', gap: Space.xs },
   title: { ...Type.display, fontSize: nf(sz(40)), lineHeight: nf(sz(46)), color: Colors.ink, textAlign: 'center' },
   sub: { ...Type.body, fontSize: fz(18), color: Colors.inkSoft, textAlign: 'center' },

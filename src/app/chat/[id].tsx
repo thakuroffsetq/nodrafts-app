@@ -181,7 +181,12 @@ export default function ChatThreadScreen() {
             <Frosted fade="top" style={[styles.composer, { paddingBottom: bottomInset + Space.sm }]}>
               <View onLayout={(e) => setComposerH(e.nativeEvent.layout.height + bottomInset + Space.sm + Space.xl)}>
                 {messages.length > 0 && (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.quickRow}
+                    contentContainerStyle={styles.quick}
+                    keyboardShouldPersistTaps="handled">
                     {QUICK.map((k) => (
                       <PressableScale key={k} feedback={false} onPress={() => send(t(k))} style={[styles.chip, shadowSm]} accessibilityRole="button">
                         <Text style={styles.chipText}>{t(k)}</Text>
@@ -324,7 +329,9 @@ const styles = StyleSheet.create({
   metaTime: { fontFamily: Font.medium, fontSize: fz(11), color: Colors.inkFaint },
   // floating composer: extra top padding is where the blur fades in
   composer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: Space.xl, zIndex: 5 },
-  quick: { gap: Space.sm, paddingHorizontal: Space.lg, paddingBottom: Space.md },
+  // room above for the chips' shadows (a scrolling row clips them), pulled back so nothing moves
+  quick: { gap: Space.sm, paddingHorizontal: Space.lg, paddingBottom: Space.md, paddingTop: 10 },
+  quickRow: { marginTop: -10 },
   chip: { paddingHorizontal: Space.lg, height: sz(42), borderRadius: Radius.pill, backgroundColor: Colors.card, justifyContent: 'center' },
   chipText: { fontFamily: Font.medium, fontSize: fz(15), color: Colors.ink },
   inputRow: {

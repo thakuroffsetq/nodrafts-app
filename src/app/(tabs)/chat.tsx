@@ -320,6 +320,8 @@ function relTime(at: number, lang: 'en' | 'es', now: string) {
   return new Date(at).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' });
 }
 
+const CHIP_SHADOW = 12;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
   compose: {
@@ -344,8 +346,10 @@ const styles = StyleSheet.create({
   clear: { width: sz(22), height: sz(22), borderRadius: sz(11), backgroundColor: Colors.inkFaint, alignItems: 'center', justifyContent: 'center' },
 
   body: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg, gap: Space.xs },
-  chips: { gap: Space.sm, paddingHorizontal: Space.lg },
-  chipsRow: { marginHorizontal: -Space.lg },
+  // a scrolling row clips whatever is drawn outside it — pad it so the chips' shadows fit,
+  // and pull it back with a negative margin so the layout doesn't move
+  chips: { gap: Space.sm, paddingHorizontal: Space.lg, paddingVertical: CHIP_SHADOW },
+  chipsRow: { marginHorizontal: -Space.lg, marginVertical: -CHIP_SHADOW },
   headerBody: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg },
   chip: {
     flexDirection: 'row',

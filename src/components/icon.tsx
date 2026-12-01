@@ -8,6 +8,8 @@
  */
 import {
   ArrowLeft,
+  ChevronUp,
+  Coffee,
   CircleStop,
   Undo2,
   BellOff,
@@ -111,6 +113,7 @@ const ICONS = {
   'chevron-left': I(ChevronLeft, 'nudgeLeft'),
   'chevron-right': I(ChevronRight, 'nudgeRight'),
   'chevron-down': I(ChevronDown, 'nudgeDown'),
+  'chevron-up': I(ChevronUp, 'nudgeUp'),
   close: I(X, 'spin'),
   'swap-horizontal': I(ArrowLeftRight, 'nudgeRight'),
 
@@ -148,6 +151,7 @@ const ICONS = {
   'check-all': I(CheckCheck, 'pop'),
   restore: I(RotateCcw, 'spin'),
   undo: I(Undo2, 'nudgeRight'),
+  coffee: I(Coffee, 'wiggle'),
   stop: I(CircleStop, 'pop'),
   'door-open': I(DoorOpen, 'wiggle'),
 

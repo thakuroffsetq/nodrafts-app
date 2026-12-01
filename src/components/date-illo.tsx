@@ -12,8 +12,8 @@ const BLANK = require('@/assets/images/calendar-blank.png');
  *   gap between digits = 1.75u, pair centre ≈ (45.9%, 63%), page skew ≈ 2.6°.
  * Glyphs are centre-lines in a 16-unit-tall box; stroke width S = 3.85u.
  */
-const S = 3.85;
-const GAP = 1.75;
+const S = 2.9;
+const GAP = 1.5;
 const T = S / 2; // top centre-line
 const B = 16 - S / 2; // bottom centre-line
 
@@ -35,17 +35,24 @@ const GLYPHS: Record<string, { w: number; d: string[] }> = {
     d: [`M8.2 1.95 C4.6 2.4 ${T} 5.6 ${T} 9.8 C${T} 12.3 3.5 ${B} 5.6 ${B} C7.7 ${B} 9.12 12.4 9.12 10.3 C9.12 8.2 7.6 6.7 5.6 6.7 C3.9 6.7 2.6 7.6 2 8.8`],
   },
   '7': { w: 12.3, d: [`M${T} ${T} L10.42 ${T} L4.6 ${B}`] },
-  '8': { w: 11, d: ['M2.4 5 a3.1 3.1 0 1 0 6.2 0 a3.1 3.1 0 1 0 -6.2 0', 'M2.08 10.7 a3.42 3.42 0 1 0 6.84 0 a3.42 3.42 0 1 0 -6.84 0'] },
+  // one continuous figure-eight (not two stacked circles — those pile up into a knot where they meet)
+  '8': {
+    w: 11,
+    d: [
+      `M5.5 7.35 C7.5 7.35 8.55 6.2 8.55 4.55 C8.55 2.75 7.2 ${T} 5.5 ${T} C3.8 ${T} 2.45 2.75 2.45 4.55 C2.45 6.2 3.5 7.35 5.5 7.35 C7.85 7.35 9.12 8.95 9.12 10.85 C9.12 12.95 7.5 ${B} 5.5 ${B} C3.5 ${B} 1.88 12.95 1.88 10.85 C1.88 8.95 3.15 7.35 5.5 7.35 Z`,
+    ],
+  },
   '9': {
     w: 11,
     d: [`M2.8 14.05 C6.4 13.6 9.12 10.4 9.12 6.2 C9.12 3.7 7.5 ${T} 5.4 ${T} C3.3 ${T} ${T} 3.6 ${T} 5.7 C${T} 7.8 3.4 9.3 5.4 9.3 C7.1 9.3 8.4 8.4 9 7.2`],
   },
 };
 
-const CENTER_X = 0.4585;
-const CENTER_Y = 0.628;
-const HEIGHT = 0.303; // digit height as a share of the image
+const CENTER_X = 0.452;
+const CENTER_Y = 0.645;
+const HEIGHT = 0.27; // digit height as a share of the image
 const SKEW = 2.6; // degrees — the page recedes to the right, verticals stay vertical
+const TURN = -16; // degrees of turn around the vertical axis: the page's right side is nearer, so digits grow to the right
 
 /** The 3D thiings calendar with a live date, drawn in the image's own digit style. */
 export function DateIllo({ day, size = 96 }: { day: number; size?: number }) {
@@ -83,7 +90,7 @@ export function DateIllo({ day, size = 96 }: { day: number; size?: number }) {
           height: h,
           left: CENTER_X * size - w / 2,
           top: CENTER_Y * size - h / 2,
-          transform: [{ skewY: `${SKEW}deg` }],
+          transform: [{ perspective: size * 3 }, { rotateY: `${TURN}deg` }, { skewY: `${SKEW}deg` }],
         }}>
         <Svg width={w} height={h} viewBox={`0 0 ${vbW} ${vbH}`}>
           <Defs>
