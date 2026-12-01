@@ -1,56 +1,72 @@
-# Welcome to your Expo app 👋
+# noDrafts — Housekeeping app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo (React Native) app for hotel housekeepers. Runs on iOS, Android and web from one codebase.
+Designed for users who may not read English well: every action is **icon + colour + one short word**,
+one big button per screen, English/Spanish everywhere.
 
-## Get started
+## Run it
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+> Expo SDK 58 needs **Node 22.13+** (`node -v`). Upgrade if you're on Node 20.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # then: press w for web, or scan the QR with Expo Go on your phone
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Demo login: `maria@hotel.com` / `clean123`
 
-### Other setup steps
+On a phone (Expo Go) you get Face ID / fingerprint, GPS hotel detection and haptics.
+On web those fall back gracefully (password login, manual hotel pick).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Flow
 
-## Learn more
+1. **Splash**: plum loading screen with the logo
+2. **Login**: language flags, email + password. After the first login it offers Face ID / fingerprint.
+   Next launch opens the Face ID / fingerprint prompt automatically.
+3. **Hotel picker** (only when the user has more than one hotel): logo cards + "Find my hotel" (GPS).
+   If location is already allowed and you're at a hotel, it's picked silently.
+4. **Tabs**: Rooms · Schedule · Chat · Me
 
-To learn more about developing your project with Expo, look at the following resources:
+## Where things live
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| What | File |
+|---|---|
+| Brand colours, type scale, touch size | `src/constants/theme.ts` |
+| All text (EN + ES) | `src/i18n/strings.ts` |
+| **Backend calls (swap mock → real API here)** | `src/services/api.ts` |
+| Mock data (hotels, rooms, shifts, chats) | `src/data/mock.ts` |
+| Data types (Room, Hotel, Shift…) | `src/data/types.ts` |
+| Which tabs each role sees | `src/config/roles.ts` |
+| Room status colours / icons | `src/components/status.ts` |
+| **3D illustrations (drop PNGs here, auto-loaded)** | `assets/illos/` — see its README for file names |
+| Face ID / fingerprint | `src/services/biometrics.ts` |
+| GPS nearest-hotel | `src/services/location.ts` |
+| Screens (Expo Router) | `src/app/` |
 
-## Join the community
+### Connecting the real backend
+Implement the `Api` interface in `src/services/api.ts` with HTTP calls and replace
+`export const api = new MockApi()`. No screen needs to change.
 
-Join our community of developers creating universal apps.
+### Adding a role (e.g. General Manager)
+Add a screen at `src/app/(tabs)/<name>.tsx`, register it in `TAB_META` and `ALL_TABS`,
+then list it under that role in `ROLE_TABS` (`src/config/roles.ts`).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Open items (waiting on Moin)
+- Real room statuses / fields: currently Dirty, Cleaning, Clean, Inspected, DND + Checkout/Stayover, bed type, rush, note.
+- Real hotel logos: set `logoUrl` on each hotel; the coloured monogram is a placeholder.
+- Production: move the session token from AsyncStorage to `expo-secure-store`.
+
+## Web deploy (Vercel)
+
+The repo is ready for Vercel: `vercel.json` builds the static web app (`npx expo export --platform web` → `dist/`)
+and sends every route to `index.html`, so links like `/schedule` work on refresh.
+
+1. On vercel.com: **Add New → Project → Import** this GitHub repo.
+2. Leave the settings as they are (they come from `vercel.json`). Node 22.13+ is picked from `package.json` `engines`.
+3. **Deploy**. Open the URL on your phone; use the browser's "Add to Home Screen" for an app-like icon.
+
+Locally: `npm run build:web`, then serve `dist/` with any static server that falls back to `index.html`.
+
+## Full handoff
+
+Design language, every screen, architecture, platform gotchas and the build workflow: **[docs/HANDOFF.md](docs/HANDOFF.md)**.

@@ -1,41 +1,69 @@
 {
   "expo": {
-    "name": "no-drafts-app",
+    "name": "noDrafts",
     "slug": "no-drafts-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "nodraftsapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "nodrafts",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#441949",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to log in to noDrafts quickly."
+      },
+      "bundleIdentifier": "com.nodrafts.housekeeping"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#441949",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.nodrafts.housekeeping"
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "themeColor": "#441949"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#441949",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to log in to noDrafts quickly."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "noDrafts uses your location to pick the hotel you are working at."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "noDrafts lets you attach photos when you report a problem in a room.",
+          "cameraPermission": "noDrafts uses the camera to take photos when you report a problem in a room."
         }
       ]
     ],
     "experiments": {
-      "typedRoutes": true,
+      "typedRoutes": false,
       "reactCompiler": true
     }
   }

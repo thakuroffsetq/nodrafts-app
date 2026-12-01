@@ -1,18 +1,67 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { BiometricOffer } from '@/components/biometric-offer';
+import { CelebrationHost } from '@/components/celebration-host';
+import { SplashOverlay } from '@/components/splash-overlay';
+import { Colors } from '@/constants/theme';
+import { I18nProvider, useI18n } from '@/i18n';
+import { AppProvider, useApp } from '@/state/app-context';
+import { CelebrationProvider } from '@/state/celebration';
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+// Web: hide browser scrollbars everywhere (touch/trackpad/wheel scrolling still works).
+if (typeof document !== 'undefined' && !document.getElementById('nd-no-scrollbars')) {
+  const style = document.createElement('style');
+  style.id = 'nd-no-scrollbars';
+  style.textContent = '*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}';
+  document.head.appendChild(style);
+}
+
+function RootStack() {
+  const { boot } = useApp();
+  const { ready } = useI18n();
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const fontsReady = fontsLoaded || !!fontError;
+  const signedIn = boot === 'signedIn';
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <View style={{ flex: 1, backgroundColor: Colors.bg }}>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.bg } }}>
+        <Stack.Screen name="index" />
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="login" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="select-hotel" options={{ animation: 'fade' }} />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="room/[id]" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="chat/[id]" />
+        </Stack.Protected>
+      </Stack>
+      <CelebrationHost />
+      <BiometricOffer />
+      <SplashOverlay ready={ready && fontsReady && boot !== 'loading'} />
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <I18nProvider>
+        <AppProvider>
+          <CelebrationProvider>
+            <RootStack />
+          </CelebrationProvider>
+        </AppProvider>
+      </I18nProvider>
+    </SafeAreaProvider>
   );
 }
