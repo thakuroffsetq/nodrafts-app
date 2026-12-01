@@ -26,6 +26,9 @@ import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
 
+/** "fingerprint or face" → "Fingerprint or face" */
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export default function ProfileScreen() {
   const fit = useFitScroll();
   const { t } = useI18n();
@@ -112,13 +115,16 @@ export default function ProfileScreen() {
                 <View style={[styles.listRow, styles.divider]}>
                   <RowIcon icon={bioKind === 'none' ? 'fingerprint' : BIO_METHOD[bioKind].icon} />
                   <View style={{ flex: 1, gap: 1 }}>
-                    <Text style={styles.rowTitle}>
-                      {bioKind === 'none' ? t('profile.unlockNone') : t('profile.unlockWith', { method: t(BIO_METHOD[bioKind].name) })}
+                    {/* short title, so it never wraps beside the toggle; the method + state go underneath */}
+                    <Text style={styles.rowTitle} numberOfLines={bioKind === 'none' ? 2 : 1}>
+                      {bioKind === 'none' ? t('profile.unlockNone') : t('profile.quickLogin')}
                     </Text>
-                    {/* the state in a word too, not only the switch */}
                     {bioKind !== 'none' && (
-                      <Text style={[styles.rowState, { color: biometricEnabled ? Colors.plum : Colors.inkFaint }]}>
-                        {t(biometricEnabled ? 'common.on' : 'common.off')}
+                      <Text style={styles.rowSub} numberOfLines={1}>
+                        {cap(t(BIO_METHOD[bioKind].name))} ·{' '}
+                        <Text style={[styles.rowState, { color: biometricEnabled ? Colors.plum : Colors.inkFaint }]}>
+                          {t(biometricEnabled ? 'common.on' : 'common.off')}
+                        </Text>
                       </Text>
                     )}
                   </View>
@@ -189,6 +195,7 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
   rowIcon: { width: sz(40), height: sz(40), borderRadius: sz(12), backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { ...Type.bodyStrong, fontFamily: Font.medium, color: Colors.ink },
+  rowSub: { fontFamily: Font.medium, fontSize: fz(13), color: Colors.inkSoft },
   rowState: { fontFamily: Font.semibold, fontSize: fz(13) },
   signoff: { alignItems: 'center', gap: Space.sm, marginTop: Space.md, opacity: 0.8 },
   version: { ...Type.caption, color: Colors.inkFaint, textAlign: 'center' },
