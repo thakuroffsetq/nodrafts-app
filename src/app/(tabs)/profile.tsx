@@ -15,7 +15,7 @@ import { usePlay } from '@/components/use-play';
 import { ScreenHeader } from '@/components/screen-header';
 import { StickyBar, stickyScroll } from '@/components/sticky-bar';
 import type { IconName } from '@/components/status';
-import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
 import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
@@ -149,6 +149,8 @@ export default function ProfileScreen() {
             </View>
           </Animated.ScrollView>
         </BlurTarget>
+        {/* soft blur behind the floating tab bar */}
+        <TabBarBackdrop />
         <StickyBar scrollY={scrollY} threshold={56} title={t('profile.title')} />
         <HotelSwitchSheet visible={hotelSheet} onClose={() => setHotelSheet(false)} />
         <ConfirmSheet

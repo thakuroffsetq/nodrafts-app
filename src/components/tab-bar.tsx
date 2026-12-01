@@ -1,5 +1,6 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ROLE_TABS, TAB_META, type TabName } from '@/config/roles';
@@ -8,6 +9,7 @@ import { useI18n } from '@/i18n';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
 
+import { Frosted } from './frosted';
 import { Icon, type IconName } from './icon';
 import { useReducedMotion } from './motion';
 
@@ -78,6 +80,7 @@ function TabItem({ focused, label, icon, onPress }: { focused: boolean; label: s
 }
 
 const styles = StyleSheet.create({
+  backdrop: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: sz(14), alignItems: 'center' },
   bar: {
     flexDirection: 'row',
@@ -100,3 +103,14 @@ const styles = StyleSheet.create({
 
 /** Space screens should leave at the bottom so content clears the floating bar. */
 export const TAB_BAR_SPACE = sz(120);
+
+/**
+ * The frosted blur behind the floating tab bar — the bottom twin of the frosted top bars:
+ * solid at the screen edge, dissolving upward so there's no line. Render it in each tab screen,
+ * after its BlurTarget (on Android the blur can only sample content inside the same screen).
+ */
+export function TabBarBackdrop() {
+  const insets = useSafeAreaInsets();
+  const height = Math.max(insets.bottom, 12) + sz(78) + sz(40);
+  return <Frosted fade="top" fadePx={sz(64)} style={[styles.backdrop, { height }]} />;
+}

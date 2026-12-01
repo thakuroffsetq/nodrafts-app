@@ -23,6 +23,23 @@ if (typeof document !== 'undefined' && !document.getElementById('nd-no-scrollbar
   document.head.appendChild(style);
 }
 
+// Web "Add to Home Screen": the noDrafts icon (iPhone uses apple-touch-icon, Android the manifest)
+// and full-screen launch without the browser bars, like an installed app.
+if (typeof document !== 'undefined' && !document.getElementById('nd-home-screen')) {
+  const add = (tag: 'link' | 'meta', attrs: Record<string, string>) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    document.head.appendChild(el);
+    return el;
+  };
+  add('link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }).id = 'nd-home-screen';
+  add('link', { rel: 'manifest', href: '/manifest.webmanifest' });
+  add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+  add('meta', { name: 'apple-mobile-web-app-title', content: 'noDrafts' });
+  add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' });
+}
+
 // Web on Android Chrome: resize the page for the on-screen keyboard (like a native app) instead of
 // sliding the visible area down over it — otherwise headers vanish above a typing field.
 if (typeof document !== 'undefined') {

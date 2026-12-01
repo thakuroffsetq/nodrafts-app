@@ -18,7 +18,7 @@ import { ProgressRing } from '@/components/progress-ring';
 import { Segmented } from '@/components/segmented';
 import { Bone, RoomsSkeleton, Shimmer } from '@/components/skeleton';
 import { isDone } from '@/components/status';
-import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, MaxWidth, Space, sz, Type } from '@/constants/theme';
@@ -250,6 +250,8 @@ export default function RoomsScreen() {
             }
           />
         </BlurTarget>
+        {/* soft blur behind the floating tab bar */}
+        <TabBarBackdrop />
         {insets.top > 0 && <Frosted fade="bottom" fadePx={8} opacity={statusBg} style={[styles.overlay, { height: insets.top + 8 }]} />}
         {/* Slim pinned bar: progress ring + compact filters, glides in once the big header is gone */}
         <View style={[styles.overlay, { height: barH + BAR_FADE }]} pointerEvents={compact ? 'box-none' : 'none'}>

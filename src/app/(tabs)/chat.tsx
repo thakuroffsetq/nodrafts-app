@@ -13,7 +13,7 @@ import { ReadTicks } from '@/components/read-ticks';
 import { ScreenHeader } from '@/components/screen-header';
 import { stickyScroll } from '@/components/sticky-bar';
 import { STICKY_FADE, StickyHeader } from '@/components/sticky-header';
-import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
@@ -172,6 +172,8 @@ export default function ChatListScreen() {
             </View>
           </Animated.ScrollView>
         </BlurTarget>
+        {/* soft blur behind the floating tab bar */}
+        <TabBarBackdrop />
 
         {/* Fixed header: title, search and filters stay put; chats scroll under */}
         <StickyHeader scrollY={scrollY} onHeight={setHeaderH}>

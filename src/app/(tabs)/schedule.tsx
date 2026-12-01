@@ -16,7 +16,7 @@ import { DayShiftsSheet, fmtDur, ShiftCard, ShiftChips, shortName, toMin } from 
 import { Bone, ListSkeleton, Shimmer } from '@/components/skeleton';
 import { STICKY_BAR_H, stickyScroll } from '@/components/sticky-bar';
 import { Frosted } from '@/components/frosted';
-import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, glow, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
@@ -382,6 +382,8 @@ export default function ScheduleScreen() {
             </View>
           </Animated.ScrollView>
         </BlurTarget>
+        {/* soft blur behind the floating tab bar */}
+        <TabBarBackdrop />
         {/* One frosted panel behind the pinned pill + week switcher (appears as the card leaves) */}
         {/* thin soft edge only: a deep fade would wash out the first day of the week under the pinned switcher */}
         <Frosted fade="bottom" fadePx={PANEL_FADE + 4} opacity={panelIn} style={[styles.panel, { height: insets.top + STICKY_BAR_H + WEEK_H + PANEL_FADE }]} />
