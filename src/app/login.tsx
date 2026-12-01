@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BigButton } from '@/components/big-button';
 import { ConfirmSheet } from '@/components/confirm-sheet';
+import { GetAppCard } from '@/components/get-app-card';
 import { Icon } from '@/components/icon';
 import { Illo } from '@/components/illo';
 import { LanguageSwitch } from '@/components/language-switch';
@@ -125,6 +126,11 @@ export default function LoginScreen() {
                 />
               )}
             </Appear>
+
+            {/* web only: install the real Android app */}
+            <View style={{ marginTop: Space.xl }}>
+              <GetAppCard />
+            </View>
 
             <Legal />
           </View>

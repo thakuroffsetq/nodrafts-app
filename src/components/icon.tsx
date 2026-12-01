@@ -8,6 +8,8 @@
  */
 import {
   ArrowLeft,
+  Download,
+  Smartphone,
   ChevronUp,
   Coffee,
   CircleStop,
@@ -152,6 +154,8 @@ const ICONS = {
   restore: I(RotateCcw, 'spin'),
   undo: I(Undo2, 'nudgeRight'),
   coffee: I(Coffee, 'wiggle'),
+  download: I(Download, 'nudgeDown'),
+  smartphone: I(Smartphone, 'wiggle'),
   stop: I(CircleStop, 'pop'),
   'door-open': I(DoorOpen, 'wiggle'),
 

@@ -67,6 +67,11 @@ and sends every route to `index.html`, so links like `/schedule` work on refresh
 
 Locally: `npm run build:web`, then serve `dist/` with any static server that falls back to `index.html`.
 
+### Android app download on the website
+The web app offers **"Get the Android app"** (login page + Me tab; hidden in the installed app and on iPhone/iPad).
+The file is `public/downloads/noDrafts.apk`, served at `/downloads/noDrafts.apk`.
+To update it: build the release APK, copy it over that file, adjust `APK_MB` in `src/services/app-download.ts` if the size changed, and push.
+
 ## Full handoff
 
 Design language, every screen, architecture, platform gotchas and the build workflow: **[docs/HANDOFF.md](docs/HANDOFF.md)**.

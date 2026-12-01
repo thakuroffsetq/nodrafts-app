@@ -21,6 +21,7 @@ import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
 import { Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
+import { APK_MB, canOfferApk, downloadApk } from '@/services/app-download';
 import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
@@ -132,6 +133,8 @@ export default function ProfileScreen() {
                     <Toggle value={biometricEnabled} onChange={setBiometricEnabled} label={t('profile.unlockWith', { method: t(BIO_METHOD[bioKind].name) })} />
                   )}
                 </View>
+                {/* web only: download the Android app (hidden in the app itself and on iPhone) */}
+                {canOfferApk() && <LinkRow icon="download" label={t('app.get')} sub={t('app.getSub', { mb: APK_MB })} onPress={downloadApk} />}
                 <LinkRow icon="lifebuoy" label={t('profile.support')} />
                 <LinkRow icon="shield-check-outline" label={t('profile.privacy')} />
                 <LinkRow icon="file-document-outline" label={t('profile.terms')} last />
@@ -169,12 +172,21 @@ function RowIcon({ icon, play }: { icon: IconName; play?: unknown }) {
   );
 }
 
-function LinkRow({ icon, label, last }: { icon: IconName; label: string; last?: boolean }) {
+function LinkRow({ icon, label, sub, last, onPress }: { icon: IconName; label: string; sub?: string; last?: boolean; onPress?: () => void }) {
   const [taps, tap] = usePlay();
   return (
-    <PressableScale onPressIn={tap} style={[styles.listRow, !last && styles.divider]} accessibilityRole="link">
+    <PressableScale onPressIn={tap} onPress={onPress} style={[styles.listRow, !last && styles.divider]} accessibilityRole="link">
       <RowIcon icon={icon} play={taps} />
-      <Text style={[styles.rowTitle, { flex: 1 }]}>{label}</Text>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {label}
+        </Text>
+        {sub ? (
+          <Text style={styles.rowSub} numberOfLines={1}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
       <Icon name="chevron-right" size={sz(22)} color={Colors.inkFaint} play={taps} />
     </PressableScale>
   );
