@@ -51,14 +51,20 @@ export const Font = {
   bold: 'Inter_700Bold',
 } as const;
 
+/**
+ * Letter spacing: on iPhone, tightened spacing on a one-line label makes iOS cut the text short
+ * ("Lo…" instead of "Log in"), so iOS uses normal spacing; Android and web keep the tighter look.
+ */
+const ls = (v: number) => (Platform.OS === 'ios' ? 0 : v);
+
 /** Type scale. Sizes stay generous for readability; weights stay calm. */
 export const Type = {
-  display: { fontFamily: Font.bold, fontSize: fz(34), letterSpacing: -1, lineHeight: fz(40) },
-  title: { fontFamily: Font.bold, fontSize: fz(28), letterSpacing: -0.7, lineHeight: fz(34) },
-  headline: { fontFamily: Font.semibold, fontSize: fz(20), letterSpacing: -0.3, lineHeight: fz(26) },
-  body: { fontFamily: Font.regular, fontSize: fz(17), lineHeight: fz(24), letterSpacing: -0.1 },
-  bodyStrong: { fontFamily: Font.semibold, fontSize: fz(17), lineHeight: fz(24), letterSpacing: -0.2 },
-  callout: { fontFamily: Font.medium, fontSize: fz(15), lineHeight: fz(20), letterSpacing: -0.1 },
+  display: { fontFamily: Font.bold, fontSize: fz(34), letterSpacing: ls(-1), lineHeight: fz(40) },
+  title: { fontFamily: Font.bold, fontSize: fz(28), letterSpacing: ls(-0.7), lineHeight: fz(34) },
+  headline: { fontFamily: Font.semibold, fontSize: fz(20), letterSpacing: ls(-0.3), lineHeight: fz(26) },
+  body: { fontFamily: Font.regular, fontSize: fz(17), lineHeight: fz(24), letterSpacing: ls(-0.1) },
+  bodyStrong: { fontFamily: Font.semibold, fontSize: fz(17), lineHeight: fz(24), letterSpacing: ls(-0.2) },
+  callout: { fontFamily: Font.medium, fontSize: fz(15), lineHeight: fz(20), letterSpacing: ls(-0.1) },
   caption: { fontFamily: Font.medium, fontSize: fz(13), lineHeight: fz(18) },
   overline: { fontFamily: Font.semibold, fontSize: fz(12), letterSpacing: 0.8, lineHeight: fz(16) },
 };

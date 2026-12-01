@@ -18,6 +18,7 @@ import { haptic } from '@/services/haptics';
 
 import type { Rect } from '@/state/celebration';
 
+import { SoftGlow } from './soft-glow';
 import { Coin } from './coin';
 import { Confetti, makePieces } from './confetti';
 import { ReadTicks } from './read-ticks';
@@ -183,8 +184,9 @@ export function Celebration({
                     opacity: air.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.25, 0.08, 0.35] }),
                     transform: [{ scaleX: air.interpolate({ inputRange: [0, 0.55, 1], outputRange: [0.7, 0.35, 1] }) }],
                   },
-                ]}
-              />
+                ]}>
+                <SoftGlow width={BADGE * 0.76} height={26} color="#143C23" opacity={1} />
+              </Animated.View>
             )}
             {/* ripple rings */}
             {!reduced &&
@@ -294,12 +296,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: BADGE * 0.12,
     right: BADGE * 0.12,
-    bottom: -14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: 'rgba(20,60,35,0.45)',
-    filter: 'blur(6px)',
-  } as object,
+    bottom: -20,
+    height: 26,
+  },
   cannon: { position: 'absolute', bottom: -28, width: 0, height: 0 },
   burstOrigin: { position: 'absolute', top: BADGE / 2, left: BADGE / 2, width: 0, height: 0 },
   title: { ...Type.display, fontSize: nf(38), color: Colors.ink },

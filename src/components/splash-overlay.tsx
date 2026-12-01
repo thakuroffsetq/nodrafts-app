@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Font, fz, sz } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 
+import { SoftGlow } from './soft-glow';
 import { Logo } from './logo';
 
 const MIN_MS = 1400;
@@ -43,7 +44,7 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.wrap, { opacity: fade }]} pointerEvents={ready && minElapsed ? 'none' : 'auto'}>
       <LinearGradient colors={['#5A2361', Colors.plum, Colors.plumDeep]} style={StyleSheet.absoluteFill} />
-      <View style={styles.glowBlob} />
+      <SoftGlow width={sz(460)} color="#B070BA" opacity={0.4} style={styles.glowBlob} />
       <Animated.View style={{ opacity: logo, transform: [{ scale }], alignItems: 'center', gap: sz(18) }}>
         <Logo size={sz(40)} />
         <Text style={styles.tag}>{t('splash.tagline').toUpperCase()}</Text>
@@ -70,14 +71,7 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
-  glowBlob: {
-    position: 'absolute',
-    width: sz(360),
-    height: sz(360),
-    borderRadius: sz(180),
-    backgroundColor: 'rgba(160,90,170,0.35)',
-    filter: 'blur(80px)',
-  } as object,
+  glowBlob: { position: 'absolute' },
   tag: { color: 'rgba(255,255,255,0.7)', fontSize: fz(13), fontFamily: Font.semibold, letterSpacing: 2.4 },
   dots: { position: 'absolute', bottom: sz(90), flexDirection: 'row', gap: sz(8) },
   dot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.white },

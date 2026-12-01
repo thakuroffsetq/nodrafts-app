@@ -13,8 +13,10 @@ import {
   type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SoftGlow } from '@/components/soft-glow';
 import { BigButton } from '@/components/big-button';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { GetAppCard } from '@/components/get-app-card';
@@ -36,7 +38,17 @@ import { useFitScroll } from '@/hooks/use-fit-scroll';
 export default function LoginScreen() {
   const fit = useFitScroll();
   const { t } = useI18n();
-  const { boot, rememberedName, login, unlock, forgetDevice } = useApp();
+  const { boot, rememberedName, login, unlock, forgetDevice, selectHotel } = useApp();
+
+  // DEV ONLY (simulator/screenshot testing): `nodrafts://login?demo=1` signs in with the demo account.
+  // __DEV__ is false in release builds and on the website, so this never ships to users.
+  const { demo } = useLocalSearchParams<{ demo?: string }>();
+  useEffect(() => {
+    if (__DEV__ && demo === '1' && boot === 'signedOut')
+      login('maria@hotel.com', 'clean123')
+        .then(() => selectHotel('h1'))
+        .catch(() => {});
+  }, [demo, boot, login, selectHotel]);
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -103,7 +115,7 @@ export default function LoginScreen() {
 
             {/* Hero */}
             <Appear from="scale" duration={500} style={styles.hero}>
-              <View style={styles.heroGlow} />
+              <SoftGlow width={sz(300)} color="#7A3383" opacity={0.22} style={styles.heroGlow} />
               <Illo name="hotel" size={sz(170)} tint={Colors.violet} />
             </Appear>
             <Appear delay={80}>
@@ -437,14 +449,7 @@ const styles = StyleSheet.create({
     height: sz(200),
     marginTop: Space.md,
   },
-  heroGlow: {
-    position: 'absolute',
-    width: sz(220),
-    height: sz(220),
-    borderRadius: sz(110),
-    backgroundColor: 'rgba(122,51,131,0.16)',
-    filter: 'blur(40px)',
-  } as object,
+  heroGlow: { position: 'absolute' },
   title: { ...Type.display, color: Colors.ink, textAlign: 'center' },
   sub: { ...Type.body, color: Colors.inkSoft, textAlign: 'center' },
 

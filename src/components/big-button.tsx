@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   highlight: { position: 'absolute', top: 0, left: 0, right: 0, height: '55%' },
   innerRing: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: sz(10) },
-  label: { fontFamily: 'Inter_600SemiBold', letterSpacing: -0.2 },
+  label: { fontFamily: 'Inter_600SemiBold' },
   secondary: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.hairline },
   ghost: { backgroundColor: 'transparent' },
 });

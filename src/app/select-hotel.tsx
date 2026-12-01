@@ -1,4 +1,5 @@
-import { router, useCanGoBack } from 'expo-router';
+import { router, useCanGoBack, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +9,7 @@ import { Appear } from '@/components/motion';
 import { Colors, MaxWidth, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
+import { useApp } from '@/state/app-context';
 
 /** First choice after login when the user works at more than one hotel. */
 export default function SelectHotelScreen() {
@@ -15,6 +17,15 @@ export default function SelectHotelScreen() {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const canGoBack = useCanGoBack();
+  const { selectHotel } = useApp();
+  // DEV ONLY (simulator/screenshot testing): `nodrafts://select-hotel?pick=h1` picks a hotel. Never runs in release builds.
+  const { pick } = useLocalSearchParams<{ pick?: string }>();
+  useEffect(() => {
+    if (__DEV__ && pick) {
+      selectHotel(pick);
+      router.replace('/rooms');
+    }
+  }, [pick, selectHotel]);
 
   return (
     <View style={styles.root}>

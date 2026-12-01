@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 const BLANK = require('@/assets/images/calendar-blank.png');
@@ -90,7 +90,9 @@ export function DateIllo({ day, size = 96 }: { day: number; size?: number }) {
           height: h,
           left: CENTER_X * size - w / 2,
           top: CENTER_Y * size - h / 2,
-          transform: [{ perspective: size * 3 }, { rotateY: `${TURN}deg` }, { skewY: `${SKEW}deg` }],
+          // iOS clips SVG strokes inside a 3D-rotated layer (the "1" lost its flag), so the perspective
+          // turn is Android/web only; iPhone keeps the gentle slant.
+          transform: Platform.OS === 'ios' ? [{ skewY: `${SKEW}deg` }] : [{ perspective: size * 3 }, { rotateY: `${TURN}deg` }, { skewY: `${SKEW}deg` }],
         }}>
         <Svg width={w} height={h} viewBox={`0 0 ${vbW} ${vbH}`}>
           <Defs>

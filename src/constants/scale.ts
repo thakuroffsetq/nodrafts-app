@@ -37,8 +37,13 @@ const FONT_SCALE = PixelRatio.getFontScale() || 1;
 const round = (n: number) => PixelRatio.roundToNearestPixel(n);
 
 export const sz = (n: number) => round(n * SCALE);
+/**
+ * Font sizes are rounded to whole points: iOS measures text with fractional sizes (16.4pt) a hair
+ * narrower than it draws it, so single-line labels got cut off ("Lo…" instead of "Log in") on small phones.
+ */
+const pt = (n: number) => Math.round(n);
 /** font size / line height: follows the device factor partly, and ignores the system text size */
-export const fz = (n: number) => round(n * (1 - (1 - SCALE) * 0.55)) / FONT_SCALE;
+export const fz = (n: number) => pt((n * (1 - (1 - SCALE) * 0.55)) / FONT_SCALE);
 /** "no font scaling": an already-sized font value with only the system text size cancelled */
-export const nf = (n: number) => n / FONT_SCALE;
+export const nf = (n: number) => pt(n / FONT_SCALE);
 export const tap = (n: number) => Math.max(48, sz(n));

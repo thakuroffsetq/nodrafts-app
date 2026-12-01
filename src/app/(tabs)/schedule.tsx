@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SoftGlow } from '@/components/soft-glow';
 import { HotelLogo } from '@/components/hotel-logo';
 import { Icon } from '@/components/icon';
 import { DateIllo } from '@/components/date-illo';
@@ -223,75 +224,81 @@ export default function ScheduleScreen() {
                   <View onLayout={(e) => setCardBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
                     <Appear from="scale">
                       {hero ? (
-                        <PressableScale
-                          onPress={() => openDay(todayISO)}
-                          style={[styles.today, glow(Colors.plum, 0.25)]}
-                          accessibilityRole="button"
-                          accessibilityHint={t('schedule.dayDetails')}>
-                          <LinearGradient
-                            colors={['#5E2766', Colors.plum, '#31103A']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={StyleSheet.absoluteFill}
-                          />
-                          <View style={styles.todayBlob} />
-                          <View style={styles.todayIllo}>
-                            <DateIllo day={today.getDate()} size={sz(88)} />
-                          </View>
-                          <View style={styles.todayLabelRow}>
-                            <Text style={styles.todayLabel}>{t('schedule.today').toUpperCase()}</Text>
-                            {todayShifts.length > 1 && <Text style={styles.todayLabel}>· {t('schedule.shifts', { n: todayShifts.length }).toUpperCase()}</Text>}
-                            {todayShifts.length > 1 && (
-                              <View style={[styles.phasePill, heroPhase === 'now' && styles.phasePillNow]}>
-                                {heroPhase === 'now' && <View style={styles.liveDot} />}
-                                <Text style={styles.phaseText}>
-                                  {t(heroPhase === 'now' ? 'schedule.now' : heroPhase === 'later' ? 'schedule.next' : 'schedule.dayDone')}
-                                </Text>
-                              </View>
-                            )}
-                          </View>
-                          <Text style={styles.todayTime}>{fmtTime(hero.start)}</Text>
-                          <Text style={styles.todayEnd}>→ {fmtTime(hero.end)}</Text>
-                          {heroHotel && (
-                            <View style={styles.todayHotel}>
-                              <HotelLogo hotel={heroHotel} size={sz(26)} round />
-                              <Text style={styles.todayHotelText} numberOfLines={1}>
-                                {heroHotel.name}
-                              </Text>
+                        // The gradient IS the card, with the content inside it. As a separate full-size layer, iOS
+                        // stacked the gradient over the card's text (only the big time showed). Tap layer on top.
+                        <View style={[styles.todayShadow, glow(Colors.plum, 0.25)]}>
+                          <LinearGradient colors={['#5E2766', Colors.plum, '#31103A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
+                            <SoftGlow width={sz(320)} color="#C480CE" opacity={0.42} style={styles.todayBlob} />
+                            <View style={styles.todayIllo}>
+                              <DateIllo day={today.getDate()} size={sz(88)} />
                             </View>
-                          )}
-
-                          {/* Several shifts: the day as one bar (now marker), then where to go next */}
-                          {todayShifts.length > 1 && (
-                            <View style={styles.timeline}>
-                              <ShiftChips dark shifts={todayShifts} hotelOf={hotelOf} nowMin={nowMin} />
-                              {nextShift ? (
-                                (() => {
-                                  const nh = hotelOf(nextShift.hotelId);
-                                  const gap = toMin(nextShift.start) - toMin(hero.end);
-                                  const moves = nextShift.hotelId !== hero.hotelId;
-                                  return (
-                                    <View style={styles.nextRow}>
-                                      <Text style={styles.nextLabel}>{t('schedule.next').toUpperCase()}</Text>
-                                      <Text style={styles.nextTime}>{fmtTime(nextShift.start)}</Text>
-                                      {nh && <HotelLogo hotel={nh} size={sz(20)} round />}
-                                      <Text style={styles.nextText} numberOfLines={1}>
-                                        {moves ? shortName(nh) + ' · ' : ''}
-                                        {gap > 0 ? t('schedule.break', { d: fmtDur(gap) }) : t('schedule.noBreak')}
-                                      </Text>
-                                      {moves && <Icon name="map-marker-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
-                                    </View>
-                                  );
-                                })()
-                              ) : (
-                                <View style={styles.nextRow}>
-                                  <Icon name="check-circle-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />
-                                  <Text style={styles.nextText}>{t('schedule.lastShift')}</Text>
+                            <View style={styles.todayLabelRow}>
+                              <Text style={styles.todayLabel}>{t('schedule.today').toUpperCase()}</Text>
+                              {todayShifts.length > 1 && (
+                                <Text style={styles.todayLabel}>· {t('schedule.shifts', { n: todayShifts.length }).toUpperCase()}</Text>
+                              )}
+                              {todayShifts.length > 1 && (
+                                <View style={[styles.phasePill, heroPhase === 'now' && styles.phasePillNow]}>
+                                  {heroPhase === 'now' && <View style={styles.liveDot} />}
+                                  <Text style={styles.phaseText}>
+                                    {t(heroPhase === 'now' ? 'schedule.now' : heroPhase === 'later' ? 'schedule.next' : 'schedule.dayDone')}
+                                  </Text>
                                 </View>
                               )}
                             </View>
-                          )}
-                        </PressableScale>
+                            <Text style={styles.todayTime}>{fmtTime(hero.start)}</Text>
+                            <Text style={styles.todayEnd}>→ {fmtTime(hero.end)}</Text>
+                            {heroHotel && (
+                              <View style={styles.todayHotel}>
+                                <HotelLogo hotel={heroHotel} size={sz(26)} round />
+                                <Text style={styles.todayHotelText} numberOfLines={1}>
+                                  {heroHotel.name}
+                                </Text>
+                              </View>
+                            )}
+
+                            {/* Several shifts: the day as one bar (now marker), then where to go next */}
+                            {todayShifts.length > 1 && (
+                              <View style={styles.timeline}>
+                                <ShiftChips dark shifts={todayShifts} hotelOf={hotelOf} nowMin={nowMin} />
+                                {nextShift ? (
+                                  (() => {
+                                    const nh = hotelOf(nextShift.hotelId);
+                                    const gap = toMin(nextShift.start) - toMin(hero.end);
+                                    const moves = nextShift.hotelId !== hero.hotelId;
+                                    return (
+                                      <View style={styles.nextRow}>
+                                        <Text style={styles.nextLabel}>{t('schedule.next').toUpperCase()}</Text>
+                                        <Text style={styles.nextTime}>{fmtTime(nextShift.start)}</Text>
+                                        {nh && <HotelLogo hotel={nh} size={sz(20)} round />}
+                                        <Text style={styles.nextText} numberOfLines={1}>
+                                          {moves ? shortName(nh) + ' · ' : ''}
+                                          {gap > 0 ? t('schedule.break', { d: fmtDur(gap) }) : t('schedule.noBreak')}
+                                        </Text>
+                                        {moves && <Icon name="map-marker-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
+                                      </View>
+                                    );
+                                  })()
+                                ) : (
+                                  <View style={styles.nextRow}>
+                                    <Icon name="check-circle-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />
+                                    <Text style={styles.nextText}>{t('schedule.lastShift')}</Text>
+                                  </View>
+                                )}
+                              </View>
+                            )}
+                            <Pressable
+                              onPress={() => {
+                                haptic.tap();
+                                openDay(todayISO);
+                              }}
+                              style={StyleSheet.absoluteFill}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('schedule.today')}
+                              accessibilityHint={t('schedule.dayDetails')}
+                            />
+                          </LinearGradient>
+                        </View>
                       ) : (
                         <View style={[styles.off, shadow]}>
                           <Illo name="couch" size={sz(72)} tint={Colors.green} />
@@ -401,16 +408,18 @@ export default function ScheduleScreen() {
             ]}>
             <PressableScale
               onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
-              style={[styles.pill, glow(Colors.plum, 0.25)]}
+              style={[styles.pillShell, glow(Colors.plum, 0.25)]}
               accessibilityRole="button"
               accessibilityLabel={`${t('schedule.today')} ${fmtTime(hero.start)} – ${fmtTime(hero.end)}`}>
-              <LinearGradient colors={['#5E2766', Colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-              {heroPhase === 'now' ? <View style={styles.liveDot} /> : <Icon name="calendar-blank-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
-              <Text style={styles.pillLabel}>{t(heroPhase === 'now' ? 'schedule.now' : 'schedule.today')}</Text>
-              <Text style={styles.pillTime}>
-                {fmtTime(hero.start)} – {fmtTime(hero.end)}
-              </Text>
-              {heroHotel && <HotelLogo hotel={heroHotel} size={sz(22)} round />}
+              {/* gradient as the container (as a separate full-size layer iOS draws it over the text) */}
+              <LinearGradient colors={['#5E2766', Colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pill}>
+                {heroPhase === 'now' ? <View style={styles.liveDot} /> : <Icon name="calendar-blank-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
+                <Text style={styles.pillLabel}>{t(heroPhase === 'now' ? 'schedule.now' : 'schedule.today')}</Text>
+                <Text style={styles.pillTime}>
+                  {fmtTime(hero.start)} – {fmtTime(hero.end)}
+                </Text>
+                {heroHotel && <HotelLogo hotel={heroHotel} size={sz(22)} round />}
+              </LinearGradient>
             </PressableScale>
           </Animated.View>
         )}
@@ -430,17 +439,9 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
   body: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg, gap: Space.xl },
 
+  todayShadow: { borderRadius: Radius.xl },
   today: { borderRadius: Radius.xl, padding: Space.xl, overflow: 'hidden', minHeight: sz(200) },
-  todayBlob: {
-    position: 'absolute',
-    right: -40,
-    top: -40,
-    width: sz(220),
-    height: sz(220),
-    borderRadius: sz(110),
-    backgroundColor: 'rgba(196,128,206,0.35)',
-    filter: 'blur(50px)',
-  } as object,
+  todayBlob: { position: 'absolute', right: -sz(90), top: -sz(90) },
   todayIllo: { position: 'absolute', right: Space.lg, top: Space.lg },
   todayLabelRow: { flexDirection: 'row', alignItems: 'center', gap: sz(6), flexWrap: 'wrap', paddingRight: sz(96) },
   todayLabel: { ...Type.overline, color: 'rgba(255,255,255,0.65)' },
@@ -523,6 +524,7 @@ const styles = StyleSheet.create({
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   shiftTime: { ...Type.callout, color: Colors.inkSoft, flexShrink: 1 },
   pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 30 },
+  pillShell: { borderRadius: sz(20) },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
