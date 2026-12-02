@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Colors, Font, fz, sz } from '@/constants/theme';
+import { Colors, Font, fz, Radius, sz } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 import { useCelebration } from '@/state/celebration';
 
@@ -152,7 +152,7 @@ export function ProgressPill({
   const flash = pop.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] });
 
   const height = open.interpolate({ inputRange: [0, 1], outputRange: [PILL_H, OPEN_H] });
-  const radius = open.interpolate({ inputRange: [0, 1], outputRange: [PILL_H / 2, sz(30)] });
+  const radius = open.interpolate({ inputRange: [0, 1], outputRange: [Radius.lg, Radius.xl] });
   const barOut = content.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' });
   const cardIn = content.interpolate({ inputRange: [0.3, 1], outputRange: [0, 1], extrapolate: 'clamp' });
   const cardScale = content.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
@@ -262,16 +262,16 @@ const styles = StyleSheet.create({
     paddingLeft: sz(8),
     paddingRight: sz(18),
   },
-  track: { flex: 1, height: sz(28), borderRadius: sz(14), backgroundColor: Colors.nightTrack, justifyContent: 'center' },
+  track: { flex: 1, height: sz(28), borderRadius: sz(8), backgroundColor: Colors.nightTrack, justifyContent: 'center' },
   fill: {
     height: sz(28),
-    borderRadius: sz(14),
+    borderRadius: sz(8),
     backgroundColor: '#2EBE6E',
     alignItems: 'flex-end',
     justifyContent: 'center',
     boxShadow: '0 0 18px rgba(61,220,132,0.55)',
   } as object,
-  flash: { borderRadius: sz(14), backgroundColor: '#7CF0B0', boxShadow: '0 0 28px rgba(61,220,132,0.9)' } as object,
+  flash: { borderRadius: sz(8), backgroundColor: '#7CF0B0', boxShadow: '0 0 28px rgba(61,220,132,0.9)' } as object,
   thumb: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     height: sz(24),
     paddingHorizontal: sz(9),
     marginRight: 2,
-    borderRadius: sz(12),
+    borderRadius: Radius.sm,
     backgroundColor: Colors.glowGreen,
   },
   thumbText: { fontFamily: Font.bold, fontSize: fz(14), color: Colors.night },

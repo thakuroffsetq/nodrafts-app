@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, fz, glow, Space, sz, Type } from '@/constants/theme';
+import { Colors, fz, glow, Radius, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { useApp } from '@/state/app-context';
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   badge: {
     width: sz(104),
     height: sz(104),
-    borderRadius: sz(34),
+    borderRadius: Radius.xl,
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: Colors.plumLine,

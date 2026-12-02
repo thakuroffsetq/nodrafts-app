@@ -274,11 +274,11 @@ const SPARKS = Array.from({ length: 10 }, (_, i) => ({
   a: (i / 10) * Math.PI * 2 + (i % 2 ? 0.2 : 0),
   r: i % 2 ? 98 : 118,
   size: i % 3 === 0 ? 10 : 7,
-  color: ['#FFD25C', '#FFFFFF', '#3DDC84', '#C9A7FF'][i % 4],
+  color: ['#FFD25C', '#FFFFFF', '#3DDC84', '#BCD3F6'][i % 4],
 }));
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: 'rgba(246,245,249,0.92)', backdropFilter: 'blur(14px)' } as object,
+  wrap: { backgroundColor: 'rgba(246,248,251,0.92)', backdropFilter: 'blur(14px)' } as object,
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Space.xl },
   ring: {
     position: 'absolute',
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   progressText: { fontFamily: Font.semibold, fontSize: nf(14), color: Colors.white },
   holdWrap: { position: 'absolute', left: 0, right: 0, bottom: 56, alignItems: 'center', gap: 10 },
   holdText: { ...Type.caption, color: Colors.inkFaint },
-  holdTrack: { width: 120, height: 3, borderRadius: 2, backgroundColor: 'rgba(23,20,26,0.08)', overflow: 'hidden' },
+  holdTrack: { width: 120, height: 3, borderRadius: 2, backgroundColor: 'rgba(18,26,40,0.08)', overflow: 'hidden' },
   holdFill: { height: '100%', borderRadius: 2, backgroundColor: Colors.green.fg },
   coinWrap: { width: BADGE, height: BADGE },
 });

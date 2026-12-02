@@ -272,7 +272,7 @@ function Bubble({ msg, first, time, animate }: { msg: ChatMessage; first: boolea
     </>
   );
   const bubble = mine ? (
-    <LinearGradient colors={['#6A2C72', Colors.plum]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
+    <LinearGradient colors={['#3A72DC', Colors.plum]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
       {body}
     </LinearGradient>
   ) : (
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   // floating header: extra bottom padding is where the blur fades out
   header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: Space.lg, paddingBottom: Space.xl + Space.sm, zIndex: 5 },
   headerInner: { flexDirection: 'row', alignItems: 'center', gap: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
-  back: { width: sz(44), height: sz(44), borderRadius: sz(22), backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
+  back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
   headerSub: { ...Type.caption, color: Colors.inkSoft, marginTop: -1 },
   title: { ...Type.headline, color: Colors.ink, flex: 1 },
   list: { flexGrow: 1, paddingHorizontal: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   dayText: { ...Type.caption, fontFamily: Font.semibold, color: Colors.inkSoft },
   row: { flexDirection: 'row' },
-  bubble: { maxWidth: '80%', paddingLeft: sz(12), paddingRight: sz(10), paddingTop: sz(7), paddingBottom: sz(6), borderRadius: sz(18) },
+  bubble: { maxWidth: '80%', paddingLeft: sz(12), paddingRight: sz(10), paddingTop: sz(7), paddingBottom: sz(6), borderRadius: Radius.md },
   mine: {},
   mineTail: { borderTopRightRadius: 4 },
   theirs: { backgroundColor: Colors.card },
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     maxHeight: 132,
     justifyContent: 'center',
     backgroundColor: Colors.card,
-    borderRadius: sz(26),
+    borderRadius: Radius.lg,
     borderWidth: 1.5,
     borderColor: Colors.hairline,
     paddingHorizontal: Space.lg,
@@ -368,5 +368,5 @@ const styles = StyleSheet.create({
   } as object,
   bubbleWrapAnim: { maxWidth: '80%', flexDirection: 'row' },
   fill: { maxWidth: '100%' },
-  send: { width: sz(52), height: sz(52), borderRadius: sz(26), backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
+  send: { width: sz(52), height: sz(52), borderRadius: Radius.lg, backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
 });

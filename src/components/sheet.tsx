@@ -113,7 +113,7 @@ export function Sheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { backgroundColor: 'rgba(20,12,24,0.32)' },
+  backdrop: { backgroundColor: 'rgba(11,31,58,0.32)' },
   anchor: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Colors.bg,
@@ -125,10 +125,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     overflow: 'hidden',
   },
-  grabber: { width: sz(40), height: 5, borderRadius: 3, backgroundColor: 'rgba(23,20,26,0.15)', alignSelf: 'center', marginBottom: Space.lg },
+  grabber: { width: sz(40), height: 5, borderRadius: 3, backgroundColor: 'rgba(18,26,40,0.15)', alignSelf: 'center', marginBottom: Space.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.xl, marginBottom: Space.lg },
   title: { ...Type.title, fontSize: fz(24), color: Colors.ink, flex: 1 },
-  close: { width: sz(40), height: sz(40), borderRadius: sz(20), backgroundColor: 'rgba(23,20,26,0.06)', alignItems: 'center', justifyContent: 'center' },
+  close: { width: sz(40), height: sz(40), borderRadius: Radius.md, backgroundColor: 'rgba(18,26,40,0.06)', alignItems: 'center', justifyContent: 'center' },
   body: { flexShrink: 1 },
   bodyContent: { paddingHorizontal: Space.xl, paddingBottom: Space.lg },
   bodyStatic: { paddingHorizontal: Space.xl, flexShrink: 1 },

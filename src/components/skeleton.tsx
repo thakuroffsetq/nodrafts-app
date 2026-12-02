@@ -25,7 +25,7 @@ export function Shimmer({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={reduced ? null : t}>{children}</Ctx.Provider>;
 }
 
-const BASE = '#E8E5EC';
+const BASE = '#E6ECF4';
 
 /** One grey placeholder block. */
 export function Bone({ w = '100%', h = 14, r = 8, style }: { w?: DimensionValue; h?: number; r?: number; style?: StyleProp<ViewStyle> }) {

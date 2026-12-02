@@ -163,7 +163,7 @@ export function AllDoneMoment({
 }
 
 const styles = StyleSheet.create({
-  veil: { backgroundColor: 'rgba(242,241,245,0.86)' },
+  veil: { backgroundColor: 'rgba(246,248,251,0.86)' },
   ring: { position: 'absolute', width: BIG, height: BIG, borderRadius: BIG / 2, borderWidth: 3, borderColor: Colors.glowGreen },
   glow: {
     position: 'absolute',

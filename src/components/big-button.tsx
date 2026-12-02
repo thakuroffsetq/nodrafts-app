@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, glow, nf, shadowSm, sz, TOUCH } from '@/constants/theme';
+import { Colors, glow, nf, Radius, shadowSm, sz, TOUCH } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 
 import { Icon } from './icon';
@@ -13,7 +13,7 @@ type Variant = 'primary' | 'success' | 'danger' | 'secondary' | 'ghost';
 
 /** gradient stops + glow colour per variant */
 const FILLED: Record<'primary' | 'success' | 'danger', { colors: [string, string]; glow: string }> = {
-  primary: { colors: ['#6A2C72', Colors.plum], glow: Colors.plum },
+  primary: { colors: ['#3A72DC', Colors.plum], glow: Colors.plum },
   success: { colors: ['#2FB36A', '#16854B'], glow: '#1FA35C' },
   danger: { colors: ['#E0566F', '#C23452'], glow: '#C23452' },
 };
@@ -36,7 +36,7 @@ interface Props {
  */
 export function BigButton({ label, icon, trailingIcon, onPress, variant = 'primary', size = 'lg', loading, disabled, style }: Props) {
   const height = size === 'xl' ? 76 : size === 'lg' ? 62 : TOUCH;
-  const radius = height / 2;
+  const radius = Radius.lg;
   const font = size === 'xl' ? 22 : size === 'lg' ? 19 : 17;
   const iconSize = size === 'xl' ? 28 : 24;
   const [taps, tap] = usePlay();

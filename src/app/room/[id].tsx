@@ -272,7 +272,7 @@ export default function RoomScreen() {
         {/* Main action, pinned to the thumb zone */}
         {/* Bottom action bar: Problem (secondary, neutral) + the one main action */}
         <LinearGradient
-          colors={['rgba(242,241,245,0)', Colors.bg, Colors.bg]}
+          colors={['rgba(246,248,251,0)', Colors.bg, Colors.bg]}
           locations={[0, 0.35, 1]}
           style={[styles.footer, { paddingBottom: insets.bottom + Space.lg }]}
           pointerEvents="box-none">
@@ -292,7 +292,7 @@ export default function RoomScreen() {
                     haptic.warning();
                     setStopAsk(true);
                   }}
-                  style={[styles.problemBtn, styles.stopBtn, { height: ctaH, width: ctaH, borderRadius: ctaH / 2.6 }]}
+                  style={[styles.problemBtn, styles.stopBtn, { height: ctaH, width: ctaH, borderRadius: Radius.lg }]}
                   accessibilityRole="button"
                   accessibilityLabel={t('room.stop')}>
                   <View style={styles.stopIcon}>
@@ -456,7 +456,7 @@ function SideButton({
   return (
     <PressableScale
       onPress={onPress}
-      style={[styles.problemBtn, shadowSm, { height, borderRadius: height / 2.6 }, wide ? styles.problemWide : { width: height }]}
+      style={[styles.problemBtn, shadowSm, { height, borderRadius: Radius.lg }, wide ? styles.problemWide : { width: height }]}
       accessibilityRole="button"
       accessibilityLabel={label}>
       <Illo name={illo} size={wide ? sz(26) : big ? sz(28) : sz(24)} tint={tint} />
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.night,
   },
   barTimerText: { fontFamily: Font.semibold, fontSize: fz(13), color: '#FFC56B', fontVariant: ['tabular-nums'] },
-  back: { width: sz(44), height: sz(44), borderRadius: sz(22), backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
+  back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
 
   hero: { borderRadius: Radius.xl, padding: Space.lg, paddingLeft: Space.lg + 4, overflow: 'hidden', backgroundColor: Colors.card },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   ctaRow: { flexDirection: 'row', alignItems: 'center', gap: sz(10) },
   problemBtn: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.hairline, alignItems: 'center', justifyContent: 'center', gap: 2 },
   stopBtn: { backgroundColor: Colors.rose.bg, borderColor: Colors.rose.border, borderWidth: 1.5, gap: sz(4) },
-  stopIcon: { width: sz(32), height: sz(32), borderRadius: sz(16), backgroundColor: Colors.rose.fg, alignItems: 'center', justifyContent: 'center' },
+  stopIcon: { width: sz(32), height: sz(32), borderRadius: Radius.md, backgroundColor: Colors.rose.fg, alignItems: 'center', justifyContent: 'center' },
   stopText: { color: Colors.rose.fg, fontFamily: Font.bold, fontSize: fz(13) },
   problemWide: { flex: 1, flexDirection: 'row', gap: Space.sm },
   problemText: { fontFamily: Font.semibold, fontSize: fz(11), lineHeight: fz(13), color: Colors.inkSoft, textAlign: 'center', paddingHorizontal: 4 },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     marginTop: Space.md,
     borderRadius: Radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(23,20,26,0.06)',
+    borderColor: 'rgba(18,26,40,0.06)',
     overflow: 'hidden',
   },
   // parts may shrink (text shrinks, then ellipsizes) so the bar never runs past the card edge

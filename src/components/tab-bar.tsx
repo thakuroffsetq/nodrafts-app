@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: sz(6),
     borderWidth: 1,
     borderColor: Colors.hairline,
-    boxShadow: '0 10px 30px rgba(23,12,28,0.12), 0 2px 6px rgba(23,12,28,0.06)',
+    boxShadow: '0 10px 30px rgba(11,31,58,0.12), 0 2px 6px rgba(11,31,58,0.06)',
   } as object,
   item: { flex: 1, alignItems: 'center', gap: 2, minHeight: sz(60), justifyContent: 'center' },
   pill: { width: sz(60), height: sz(34), borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },

@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   go: {
     width: sz(32),
     height: sz(32),
-    borderRadius: sz(16),
+    borderRadius: Radius.md,
     backgroundColor: Colors.cardAlt,
     borderWidth: 1,
     borderColor: Colors.hairline,

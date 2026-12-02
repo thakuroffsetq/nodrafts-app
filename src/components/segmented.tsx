@@ -90,7 +90,7 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', backgroundColor: '#E7E5EB', borderRadius: Radius.pill, padding: PAD },
+  track: { flexDirection: 'row', backgroundColor: '#E6ECF4', borderRadius: Radius.pill, padding: PAD },
   pill: { position: 'absolute', left: PAD, top: PAD, borderRadius: Radius.pill, backgroundColor: Colors.white },
   item: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: sz(6), borderRadius: Radius.pill, paddingHorizontal: sz(6) },
   lead: { fontSize: fz(18) },
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     height: sz(22),
     borderRadius: sz(11),
     paddingHorizontal: sz(6),
-    backgroundColor: 'rgba(23,20,26,0.06)',
+    backgroundColor: 'rgba(18,26,40,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
   },

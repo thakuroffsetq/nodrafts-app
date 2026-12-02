@@ -244,7 +244,7 @@ export interface IconProps {
   loop?: boolean;
 }
 
-export function Icon({ name, size = 24, color = '#17141A', strokeWidth, play, playOnMount, loop }: IconProps) {
+export function Icon({ name, size = 24, color = '#121A28', strokeWidth, play, playOnMount, loop }: IconProps) {
   const { C, motion } = ICONS[name];
   const [v] = useState(() => new Animated.Value(0));
 

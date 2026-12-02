@@ -6,7 +6,7 @@ import type { ChannelKind } from '@/data/types';
 
 import { Icon } from './icon';
 
-const PALETTE = ['#7A3383', '#2457C5', '#18804A', '#B25E09', '#C23452', '#6D3FC4', '#0E7C86', '#9B4D16'];
+const PALETTE = ['#5B90E6', '#2457C5', '#18804A', '#B25E09', '#C23452', '#6D3FC4', '#0E7C86', '#9B4D16'];
 
 /** Stable colour per name, so the same person always looks the same. */
 export const colorFor = (name: string) => PALETTE[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
@@ -27,8 +27,8 @@ export function Avatar({ name, kind = 'direct', size = 52, online }: { name: str
   const r = size / 2;
   if (kind === 'assistant') {
     return (
-      <LinearGradient colors={['#2B2433', Colors.night]} style={[styles.base, { width: size, height: size, borderRadius: r }]}>
-        <Icon name="creation" size={size * 0.46} color="#C9A7FF" />
+      <LinearGradient colors={['#222B3B', Colors.night]} style={[styles.base, { width: size, height: size, borderRadius: r }]}>
+        <Icon name="creation" size={size * 0.46} color="#BCD3F6" />
       </LinearGradient>
     );
   }

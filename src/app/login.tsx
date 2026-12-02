@@ -115,7 +115,7 @@ export default function LoginScreen() {
 
             {/* Hero */}
             <Appear from="scale" duration={500} style={styles.hero}>
-              <SoftGlow width={sz(300)} color="#7A3383" opacity={0.22} style={styles.heroGlow} />
+              <SoftGlow width={sz(300)} color="#5B90E6" opacity={0.22} style={styles.heroGlow} />
               <Illo name="hotel" size={sz(170)} tint={Colors.violet} />
             </Appear>
             <Appear delay={80}>
@@ -403,7 +403,7 @@ function useWebAutofillStyle() {
     const el = document.createElement('style');
     el.id = 'nd-autofill';
     el.textContent =
-      'input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#17141A!important;caret-color:#441949;transition:background-color 99999s}';
+      'input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#121A28!important;caret-color:#2559C7;transition:background-color 99999s}';
     document.head.appendChild(el);
   }, []);
 }
@@ -466,14 +466,14 @@ const styles = StyleSheet.create({
     height: sz(60),
     paddingLeft: Space.lg + 2,
     paddingRight: Space.sm,
-    borderRadius: sz(20),
+    borderRadius: Radius.lg,
     backgroundColor: Colors.card,
     borderWidth: 1.5,
     borderColor: Colors.hairline,
   },
   fieldFocused: {
     borderColor: Colors.plum,
-    boxShadow: '0 0 0 4px rgba(68,25,73,0.10)',
+    boxShadow: '0 0 0 4px rgba(37,89,199,0.10)',
   } as object,
   fieldInvalid: {
     borderColor: Colors.rose.fg,

@@ -17,7 +17,7 @@ import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } 
 
 import { useBlurTarget } from './blur-target';
 
-const TINT = 'rgba(242,241,245,';
+const TINT = 'rgba(246,248,251,';
 
 export function Frosted({
   fade = 'bottom',

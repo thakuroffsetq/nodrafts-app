@@ -46,8 +46,8 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
   const scale = logo.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] });
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.wrap, { opacity: fade }]} pointerEvents={ready && minElapsed ? 'none' : 'auto'}>
-      <LinearGradient colors={['#5A2361', Colors.plum, Colors.plumDeep]} style={StyleSheet.absoluteFill} />
-      <SoftGlow width={sz(460)} color="#B070BA" opacity={0.4} style={styles.glowBlob} />
+      <LinearGradient colors={['#3A72DC', Colors.plum, Colors.plumDeep]} style={StyleSheet.absoluteFill} />
+      <SoftGlow width={sz(460)} color="#8EB5EF" opacity={0.4} style={styles.glowBlob} />
       <Animated.View style={{ opacity: logo, transform: [{ scale }], alignItems: 'center', gap: sz(18) }}>
         <Logo size={sz(40)} />
         <Text style={styles.tag}>{t('splash.tagline').toUpperCase()}</Text>

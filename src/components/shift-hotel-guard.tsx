@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: Space.md,
     borderRadius: Radius.pill,
     backgroundColor: Colors.night,
-    boxShadow: '0 8px 24px rgba(20,12,24,0.25)',
+    boxShadow: '0 8px 24px rgba(11,31,58,0.25)',
   } as object,
   toastText: { flexShrink: 1, fontFamily: Font.semibold, fontSize: fz(14), color: Colors.white },
 });

@@ -11,7 +11,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
-export const PALETTE = ['#441949', '#7A3383', '#C9A7FF', '#3DDC84', '#FFB547', '#FF7A93', '#6EA8FF', '#FFFFFF'];
+export const PALETTE = ['#2559C7', '#5B90E6', '#BCD3F6', '#3DDC84', '#FFB547', '#FF7A93', '#6EA8FF', '#FFFFFF'];
 
 export type Origin = 'center' | 'left' | 'right';
 

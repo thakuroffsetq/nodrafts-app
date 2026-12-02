@@ -71,7 +71,7 @@ export default function ProfileScreen() {
             <View style={styles.body}>
               {/* Identity */}
               <Card style={styles.me}>
-                <LinearGradient colors={['#6A2C72', Colors.plum]} style={styles.avatar}>
+                <LinearGradient colors={['#3A72DC', Colors.plum]} style={styles.avatar}>
                   <Text style={styles.avatarText}>{initials}</Text>
                 </LinearGradient>
                 <View style={{ flex: 1, gap: sz(6) }}>

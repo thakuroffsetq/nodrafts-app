@@ -53,5 +53,5 @@ const styles = StyleSheet.create({
   tile: { width: sz(44), height: sz(44), borderRadius: sz(14), backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
   title: { ...Type.bodyStrong, fontSize: fz(16), color: Colors.ink },
   sub: { fontFamily: Font.medium, fontSize: fz(13), color: Colors.inkSoft },
-  go: { width: sz(38), height: sz(38), borderRadius: sz(19), backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
+  go: { width: sz(38), height: sz(38), borderRadius: Radius.md, backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
 });

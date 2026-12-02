@@ -248,8 +248,8 @@ export default function ScheduleScreen() {
                         // The gradient IS the card, with the content inside it. As a separate full-size layer, iOS
                         // stacked the gradient over the card's text (only the big time showed). Tap layer on top.
                         <View style={[styles.todayShadow, glow(Colors.plum, 0.25)]}>
-                          <LinearGradient colors={['#5E2766', Colors.plum, '#31103A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
-                            <SoftGlow width={sz(320)} color="#C480CE" opacity={0.42} style={styles.todayBlob} />
+                          <LinearGradient colors={['#3A72DC', Colors.plum, '#1F47A2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.today}>
+                            <SoftGlow width={sz(320)} color="#8EB5EF" opacity={0.42} style={styles.todayBlob} />
 
                             {/* header: which shift of the day + Now/Next, and the calendar */}
                             <View style={styles.todayTop}>
@@ -452,7 +452,7 @@ export default function ScheduleScreen() {
               accessibilityRole="button"
               accessibilityLabel={`${t('schedule.today')} ${fmtTime(hero.start)} – ${fmtTime(hero.end)}`}>
               {/* gradient as the container (as a separate full-size layer iOS draws it over the text) */}
-              <LinearGradient colors={['#5E2766', Colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pill}>
+              <LinearGradient colors={['#3A72DC', Colors.plum]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pill}>
                 {heroPhase === 'now' ? <View style={styles.liveDot} /> : <Icon name="calendar-blank-outline" size={sz(15)} color="rgba(255,255,255,0.8)" />}
                 <Text style={styles.pillLabel}>{t(heroPhase === 'now' ? 'schedule.now' : 'schedule.today')}</Text>
                 <Text style={styles.pillTime}>
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     gap: 5,
     height: sz(24),
     paddingHorizontal: sz(10),
-    borderRadius: sz(12),
+    borderRadius: Radius.md,
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
   phasePillNow: { backgroundColor: 'rgba(61,220,132,0.22)' },
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
   offText: { ...Type.headline, color: Colors.ink, marginTop: 2 },
 
   weekBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  arrow: { width: sz(52), height: sz(52), borderRadius: sz(26), backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: sz(52), height: sz(52), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
   weekLabel: { ...Type.headline, color: Colors.ink },
   weekSub: { ...Type.caption, color: Colors.inkSoft },
 
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
   shiftRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   shiftTime: { ...Type.callout, color: Colors.inkSoft, flexShrink: 1 },
   pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 30 },
-  pillShell: { borderRadius: sz(20) },
+  pillShell: { borderRadius: Radius.md },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     height: sz(40),
     paddingLeft: sz(14),
     paddingRight: sz(8),
-    borderRadius: sz(20),
+    borderRadius: Radius.md,
     overflow: 'hidden',
   },
   pillLabel: { fontFamily: Font.semibold, fontSize: fz(12), letterSpacing: 0.5, color: 'rgba(255,255,255,0.75)', textTransform: 'uppercase' },

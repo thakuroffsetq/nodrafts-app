@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, fz, glow, Space, sz, Type, type Tint } from '@/constants/theme';
+import { Colors, fz, glow, Radius, Space, sz, Type, type Tint } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 
 import { BigButton } from './big-button';
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   badge: {
     width: sz(92),
     height: sz(92),
-    borderRadius: sz(30),
+    borderRadius: Radius.xl,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

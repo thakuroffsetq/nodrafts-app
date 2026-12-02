@@ -1,6 +1,6 @@
 /**
  * noDrafts design tokens — v2 "soft premium".
- * Calm light canvas, white cards, plum as the accent (#441949, from the production app),
+ * Calm light canvas, white cards, plum as the accent (#2559C7, from the production app),
  * soft tinted status pills, glow on the one primary action.
  */
 import { Platform } from 'react-native';
@@ -11,33 +11,33 @@ export { COMPACT, SCALE, fz, nf, sz, tap } from './scale';
 
 export const Colors = {
   // brand
-  plum: '#441949',
-  plumDeep: '#2A0D2E',
-  plumBright: '#7A3383',
-  plumSoft: '#F3ECF4',
-  plumLine: '#E4D5E6',
+  plum: '#2559C7',
+  plumDeep: '#1E3D82',
+  plumBright: '#5B90E6',
+  plumSoft: '#EEF4FD',
+  plumLine: '#DCE8FB',
 
   // canvas
-  bg: '#F2F1F5',
+  bg: '#F6F8FB',
   card: '#FFFFFF',
-  cardAlt: '#F8F7FA',
-  ink: '#17141A',
-  inkSoft: '#5B5560',
-  inkFaint: '#9C97A2',
-  hairline: 'rgba(23,20,26,0.07)',
+  cardAlt: '#F9FAFC',
+  ink: '#121A28',
+  inkSoft: '#4B576B',
+  inkFaint: '#94A0B3',
+  hairline: 'rgba(18,26,40,0.07)',
   white: '#FFFFFF',
 
   // night (dynamic-island style surfaces)
-  night: '#141116',
-  nightTrack: '#2B2730',
+  night: '#0F1826',
+  nightTrack: '#222B3B',
 
   // semantic tints: fg / bg / border
-  rose: { fg: '#C23452', bg: '#FFF1F3', border: '#F9CDD6' },
-  amber: { fg: '#B25E09', bg: '#FFF6E6', border: '#F7DBA6' },
-  green: { fg: '#18804A', bg: '#ECFAF1', border: '#B9E8CB' },
-  blue: { fg: '#2457C5', bg: '#EEF3FF', border: '#C6D6FB' },
-  slate: { fg: '#5C5A66', bg: '#F3F3F6', border: '#DDDCE3' },
-  violet: { fg: '#6D3FC4', bg: '#F4EFFF', border: '#D9CBFA' },
+  rose: { fg: '#C23452', bg: '#FDF0F2', border: '#F6D5DB' },
+  amber: { fg: '#A8620F', bg: '#FFF8EA', border: '#F5E1B5' },
+  green: { fg: '#1B7F4D', bg: '#EDF9F2', border: '#C4E8D3' },
+  blue: { fg: '#2559C7', bg: '#EEF4FD', border: '#CFE0F8' },
+  slate: { fg: '#4B576B', bg: '#F1F4F8', border: '#DFE4EC' },
+  violet: { fg: '#5B4BC4', bg: '#F2F0FD', border: '#DAD5F7' },
 
   glowGreen: '#3DDC84',
 } as const;
@@ -69,7 +69,8 @@ export const Type = {
   overline: { fontFamily: Font.semibold, fontSize: fz(12), letterSpacing: 0.8, lineHeight: fz(16) },
 };
 
-export const Radius = { sm: sz(10), md: sz(16), lg: sz(24), xl: sz(32), pill: 999 } as const;
+/** Enterprise look: small, consistent corner radii. `pill` is deliberately NOT fully round any more (name kept for call sites). */
+export const Radius = { sm: sz(6), md: sz(10), lg: sz(14), xl: sz(18), pill: sz(10) } as const;
 export const Space = { xs: sz(4), sm: sz(8), md: sz(12), lg: sz(16), xl: sz(24), xxl: sz(32) } as const;
 
 /** Minimum touch target. Larger than platform minimum on purpose. */
@@ -81,14 +82,14 @@ const web = Platform.OS === 'web';
 /** Soft, layered card shadow. */
 export const shadow = (
   web
-    ? { boxShadow: '0 1px 2px rgba(23,12,28,0.04), 0 8px 24px rgba(23,12,28,0.06)' }
-    : { shadowColor: '#1A0C1E', shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }
+    ? { boxShadow: '0 1px 2px rgba(11,31,58,0.04), 0 8px 24px rgba(11,31,58,0.06)' }
+    : { shadowColor: '#0B1F3A', shadowOpacity: 0.07, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }
 ) as object;
 
 export const shadowSm = (
   web
-    ? { boxShadow: '0 1px 2px rgba(23,12,28,0.05), 0 3px 10px rgba(23,12,28,0.05)' }
-    : { shadowColor: '#1A0C1E', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 }
+    ? { boxShadow: '0 1px 2px rgba(11,31,58,0.05), 0 3px 10px rgba(11,31,58,0.05)' }
+    : { shadowColor: '#0B1F3A', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 }
 ) as object;
 
 /** Coloured glow for primary buttons / highlights. */
