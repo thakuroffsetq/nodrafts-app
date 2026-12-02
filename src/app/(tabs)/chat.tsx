@@ -335,7 +335,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
+  // same left/right edge as the cards on the other pages (the header itself is inset a little more)
   search: {
+    marginHorizontal: Space.lg - Space.xl,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
