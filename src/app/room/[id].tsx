@@ -437,11 +437,11 @@ function SideButton({
   return (
     <PressableScale
       onPress={onPress}
-      style={[styles.problemBtn, shadowSm, { height, borderRadius: Radius.lg }, wide ? styles.problemWide : { width: height }]}
+      style={[styles.problemBtn, shadowSm, { height, borderRadius: Radius.lg }, wide ? styles.problemWide : { width: Math.max(Math.round(height * 1.15), sz(88)) }]}
       accessibilityRole="button"
       accessibilityLabel={label}>
       <Illo name={illo} size={wide ? sz(26) : big ? sz(28) : sz(24)} tint={tint} />
-      <Text style={[styles.problemText, wide && { fontSize: fz(16) }]} numberOfLines={wide ? 1 : 2}>
+      <Text style={[styles.problemText, wide && { fontSize: fz(16) }]} numberOfLines={wide || !label.includes(' ') ? 1 : 2}>
         {label}
       </Text>
     </PressableScale>
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   stopIcon: { width: sz(32), height: sz(32), borderRadius: Radius.md, backgroundColor: Colors.rose.fg, alignItems: 'center', justifyContent: 'center' },
   stopText: { color: Colors.rose.fg, fontFamily: Font.bold, fontSize: fz(13) },
   problemWide: { flex: 1, flexDirection: 'row', gap: Space.sm },
-  problemText: { fontFamily: Font.semibold, fontSize: fz(11), lineHeight: fz(13), color: Colors.inkSoft, textAlign: 'center', paddingHorizontal: 4 },
+  problemText: { fontFamily: Font.semibold, fontSize: fz(11), lineHeight: fz(13), color: Colors.inkSoft, textAlign: 'center', paddingHorizontal: 2 },
   heroLabel: { ...Type.overline, color: Colors.inkFaint },
   number: { fontFamily: Font.bold, fontSize: nf(sz(52)), letterSpacing: -2, lineHeight: nf(sz(60)), color: Colors.ink },
 
