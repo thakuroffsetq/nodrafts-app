@@ -223,10 +223,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chipDark: { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.16)' },
-  chipDarkNow: { backgroundColor: Colors.white, borderColor: Colors.white, boxShadow: '0 0 14px rgba(255,255,255,0.35)' } as object,
+  chipDarkNow: { backgroundColor: Colors.white, borderColor: Colors.white },
   chipText: { fontFamily: Font.semibold, fontSize: fz(13), fontVariant: ['tabular-nums'] },
   chipDone: { textDecorationLine: 'line-through' },
-  liveDot: { width: sz(8), height: sz(8), marginHorizontal: sz(4), borderRadius: 4, backgroundColor: Colors.glowGreen, boxShadow: '0 0 6px #3DDC84' } as object,
+  liveDot: { width: sz(8), height: sz(8), marginHorizontal: sz(4), borderRadius: 4, backgroundColor: Colors.green.fg },
 
   summary: { ...Type.callout, color: Colors.inkSoft, marginTop: -Space.xs, marginBottom: Space.lg },
   event: {

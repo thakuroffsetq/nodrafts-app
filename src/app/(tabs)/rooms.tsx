@@ -1,9 +1,8 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, FlatList, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AllDoneMoment } from '@/components/all-done-moment';
 import { EmptyState } from '@/components/card';
 import { HotelSwitchSheet } from '@/components/hotel-switch-sheet';
 import { Icon } from '@/components/icon';
@@ -54,8 +53,16 @@ export default function RoomsScreen() {
   const [scrollY] = useState(() => new Animated.Value(0));
   const [hotelTaps, hotelTap] = usePlay();
 
-  const { heldDone, pulse } = useCelebration();
-  // While a "Nice work!" coin is in the air, show the old count; it ticks up when the coin lands.
+  const { heldDone, release } = useCelebration();
+  // A room was just finished: the room screen held the old count. Once Rooms is back in view,
+  // let it go so the bar slides to the new count — the only "done" feedback, on purpose.
+  useFocusEffect(
+    useCallback(() => {
+      if (heldDone === null) return;
+      const id = setTimeout(release, 320);
+      return () => clearTimeout(id);
+    }, [heldDone, release])
+  );
   const done = heldDone ?? rooms.filter((r) => isDone(r.status)).length;
   const todo = rooms.length - done;
   const allDone = rooms.length > 0 && todo === 0;
@@ -91,22 +98,14 @@ export default function RoomsScreen() {
       useNativeDriver: true,
     }).start();
   }, [compact, show]);
-  // The last room just got done (the coin landed): glide back up so the pill's bloom is seen,
-  // and play the centre-stage moment in sync with the pill's check. Only for a real transition —
-  // not when the app simply opens on a day that's already finished.
+  // The last room just got done: glide back up so the pill's morph into the "All done" card is seen.
+  // Only for a real transition — not when the app simply opens on a day that's already finished.
   const prevAllDone = useRef<boolean | null>(null);
-  const [celebrating, setCelebrating] = useState(false); // empty-state picture hidden until the sparkles land
-  const [moment, setMoment] = useState(0);
-  const sparklesSpot = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (!roomsReady) return;
     const prev = prevAllDone.current;
     prevAllDone.current = allDone;
-    if (prev !== false || !allDone) return;
-    if (compactRef.current) listRef.current?.scrollToOffset({ offset: 0, animated: true });
-    setCelebrating(true);
-    const id = setTimeout(() => setMoment(Date.now()), 1450);
-    return () => clearTimeout(id);
+    if (prev === false && allDone && compactRef.current) listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, [allDone, roomsReady]);
 
   // switching filters from the slim bar: keep the bar, show the new list from its first card
@@ -170,7 +169,6 @@ export default function RoomsScreen() {
         {roomsReady ? (
           <>
             <ProgressPill
-              pulse={pulse}
               done={done}
               total={rooms.length}
               rightLabel={allDone ? t('rooms.done') : t('rooms.left', { n: todo })}
@@ -238,8 +236,6 @@ export default function RoomsScreen() {
                         tint={Colors.green}
                         title={t('rooms.nothingLeft')}
                         sub={t('rooms.allDoneSub')}
-                        illoRef={sparklesSpot}
-                        hideIllo={celebrating}
                       />
                     ) : (
                       <EmptyState illo="bed" title={t('rooms.empty')} sub={t('rooms.emptySub')} />
@@ -257,25 +253,12 @@ export default function RoomsScreen() {
         <View style={[styles.overlay, { height: barH + BAR_FADE }]} pointerEvents={compact ? 'box-none' : 'none'}>
           <Frosted fade="bottom" fadePx={BAR_FADE + 8} opacity={show} style={StyleSheet.absoluteFill} />
           <Animated.View style={[styles.body, styles.barRow, { marginTop: barTop, opacity: show, transform: [{ translateY: rowY }, { scale: rowScale }] }]}>
-            <ProgressRing done={done} total={rooms.length} pulse={pulse} target={compact} />
+            <ProgressRing done={done} total={rooms.length} target={compact} />
             <View style={{ flex: 1 }}>
               <Segmented<Filter> compact value={filter} onChange={pickFromBar} items={filterItems} />
             </View>
           </Animated.View>
         </View>
-        {/* every room done: sparkles + confetti from the centre, then the sparkles settle into the empty state */}
-        {moment !== 0 && (
-          <AllDoneMoment
-            key={moment}
-            title={t('rooms.allDoneBig')}
-            sub={t('rooms.allDoneCheer', { name: firstName })}
-            targetRef={sparklesSpot}
-            onDone={() => {
-              setMoment(0);
-              setCelebrating(false);
-            }}
-          />
-        )}
         <HotelSwitchSheet visible={hotelSheet} onClose={() => setHotelSheet(false)} />
       </View>
     </BlurHost>

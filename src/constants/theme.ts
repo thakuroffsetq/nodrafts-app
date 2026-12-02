@@ -10,12 +10,15 @@ import { fz, sz, tap } from './scale';
 export { COMPACT, SCALE, fz, nf, sz, tap } from './scale';
 
 export const Colors = {
-  // brand
+  // brand: noDrafts blue (product page brand-600)
+  brand: '#2559C7',
+  // accent = noDrafts blue: selected chips/tabs, badges, links, own chat bubbles, toggles.
+  // Token names kept as `plum*` so call sites don't change.
   plum: '#2559C7',
   plumDeep: '#1E3D82',
-  plumBright: '#5B90E6',
-  plumSoft: '#EEF4FD',
-  plumLine: '#DCE8FB',
+  plumBright: '#3A72DC',
+  plumSoft: '#EAF1FC',
+  plumLine: '#D3E2F8',
 
   // canvas
   bg: '#F6F8FB',
@@ -32,17 +35,18 @@ export const Colors = {
   nightTrack: '#222B3B',
 
   // semantic tints: fg / bg / border
-  rose: { fg: '#C23452', bg: '#FDF0F2', border: '#F6D5DB' },
-  amber: { fg: '#A8620F', bg: '#FFF8EA', border: '#F5E1B5' },
-  green: { fg: '#1B7F4D', bg: '#EDF9F2', border: '#C4E8D3' },
-  blue: { fg: '#2559C7', bg: '#EEF4FD', border: '#CFE0F8' },
-  slate: { fg: '#4B576B', bg: '#F1F4F8', border: '#DFE4EC' },
-  violet: { fg: '#5B4BC4', bg: '#F2F0FD', border: '#DAD5F7' },
+  // `wash`: the soft pastel a whole card takes for that status (The Last Time-style: one hue per card)
+  rose: { fg: '#C23452', bg: '#FDF0F2', border: '#F6D5DB', wash: '#FCE6DF' },
+  amber: { fg: '#A8620F', bg: '#FFF8EA', border: '#F5E1B5', wash: '#FFF0CC' },
+  green: { fg: '#1B7F4D', bg: '#EDF9F2', border: '#C4E8D3', wash: '#DBF2E6' },
+  blue: { fg: '#4B576B', bg: '#F1F3F6', border: '#DFE3E9', wash: '#E3EBF7' }, // neutral now: blue was 'all over the place'
+  slate: { fg: '#4B576B', bg: '#F1F4F8', border: '#DFE4EC', wash: '#E7EAF1' },
+  violet: { fg: '#4B576B', bg: '#F1F3F6', border: '#DFE3E9', wash: '#E7EAF1' }, // neutral now
 
   glowGreen: '#3DDC84',
 } as const;
 
-export type Tint = { fg: string; bg: string; border: string };
+export type Tint = { fg: string; bg: string; border: string; wash: string };
 
 export const Font = {
   regular: 'Inter_400Regular',

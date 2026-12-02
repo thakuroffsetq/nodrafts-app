@@ -36,14 +36,22 @@ const FONT_SCALE = PixelRatio.getFontScale() || 1;
 
 const round = (n: number) => PixelRatio.roundToNearestPixel(n);
 
-export const sz = (n: number) => round(n * SCALE);
+/**
+ * App-wide text size. 1 = the original type scale; 0.92 makes every font ~8% smaller (2026-12-02:
+ * text read as too big). Only text — spacing, buttons and touch targets keep their size.
+ */
+const TEXT = 0.92;
+/** App-wide element size (spacing, cards, icons) — 0.9 = 10% more compact (2026-12-02). Touch targets stay >= 48. */
+const SIZE = 0.9;
+
+export const sz = (n: number) => round(n * SIZE * SCALE);
 /**
  * Font sizes are rounded to whole points: iOS measures text with fractional sizes (16.4pt) a hair
  * narrower than it draws it, so single-line labels got cut off ("Lo…" instead of "Log in") on small phones.
  */
 const pt = (n: number) => Math.round(n);
 /** font size / line height: follows the device factor partly, and ignores the system text size */
-export const fz = (n: number) => pt((n * (1 - (1 - SCALE) * 0.55)) / FONT_SCALE);
+export const fz = (n: number) => pt((n * TEXT * (1 - (1 - SCALE) * 0.55)) / FONT_SCALE);
 /** "no font scaling": an already-sized font value with only the system text size cancelled */
-export const nf = (n: number) => pt(n / FONT_SCALE);
+export const nf = (n: number) => pt((n * TEXT) / FONT_SCALE);
 export const tap = (n: number) => Math.max(48, sz(n));

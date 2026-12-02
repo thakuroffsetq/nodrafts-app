@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, fz, glow, Radius, Space, sz, Type } from '@/constants/theme';
+import { Colors, fz, Radius, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { useApp } from '@/state/app-context';
@@ -26,7 +26,7 @@ export function BiometricOffer() {
   return (
     <Sheet visible={visible} onClose={dismissBiometricOffer}>
       <View style={styles.center}>
-        <View style={[styles.badge, glow(Colors.plum, 0.18)]}>
+        <View style={styles.badge}>
           <Icon name={method?.icon ?? 'fingerprint'} size={sz(52)} color={Colors.plum} />
         </View>
         <Text style={styles.title}>{t('bio.enableTitle')}</Text>

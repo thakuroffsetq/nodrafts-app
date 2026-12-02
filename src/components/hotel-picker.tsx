@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, hexA, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { haptic } from '@/services/haptics';
 import { findNearestHotel } from '@/services/location';
@@ -57,13 +56,6 @@ export function HotelPickerList({ onPicked }: { onPicked: () => void }) {
               accessibilityLabel={h.name}
               accessibilityState={{ selected }}
               style={[styles.card, shadowSm, (selected || nearest) && styles.cardActive]}>
-              <LinearGradient
-                colors={[hexA(h.brandColor, 0.08), hexA(h.brandColor, 0)]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={StyleSheet.absoluteFill}
-                pointerEvents="none"
-              />
               <HotelLogo hotel={h} size={sz(48)} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.name} numberOfLines={1}>

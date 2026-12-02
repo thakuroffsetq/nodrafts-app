@@ -144,7 +144,7 @@ function Row({
             opacity: v.interpolate({ inputRange: [0, 1], outputRange: [dim ? 1 : 0.55, 1] }),
             transform: [{ scale: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.92, 1.1, 1] }) }],
           }}>
-          <Illo name={illo} size={dense ? sz(30) : sz(34)} tint={Colors.slate} />
+          <Illo name={illo} size={dense ? sz(36) : sz(40)} tint={Colors.slate} bare />
         </Animated.View>
       </View>
 
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   countPillDone: { backgroundColor: Colors.green.bg },
   count: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.inkSoft, fontVariant: ['tabular-nums'] },
   track: { height: 5, borderRadius: 3, backgroundColor: '#E9EEF5', overflow: 'hidden', marginTop: Space.md },
-  fill: { height: '100%', borderRadius: 3, backgroundColor: Colors.plum },
+  fill: { height: '100%', borderRadius: 3, backgroundColor: Colors.green.fg },
   hint: { ...Type.caption, color: Colors.inkFaint, marginTop: Space.sm },
   list: { marginTop: Space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, height: sz(60) },

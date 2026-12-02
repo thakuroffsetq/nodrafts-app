@@ -34,6 +34,10 @@ interface CelebrationValue {
   /** Increments each time a coin lands in the pill. */
   pulse: number;
   start: (info: CelebrationInfo) => void;
+  /** Keep the progress at this count (e.g. while the room screen closes), without any overlay. */
+  hold: (done: number) => void;
+  /** Let the progress move to the live count — it slides there smoothly (no pop, no flash). */
+  release: () => void;
   /** The coin reached the pill: release the count and pulse. */
   arrive: () => void;
   /** Remove the overlay. */
@@ -58,6 +62,8 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
     setHeldDone(i.fromDone);
     setInfo(i);
   }, []);
+  const hold = useCallback((n: number) => setHeldDone(n), []);
+  const release = useCallback(() => setHeldDone(null), []);
   const arrive = useCallback(() => {
     setHeldDone(null);
     setPulse((p) => p + 1);
@@ -81,8 +87,8 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ info, heldDone, pulse, start, arrive, end, registerTarget, measureTarget }),
-    [info, heldDone, pulse, start, arrive, end, registerTarget, measureTarget]
+    () => ({ info, heldDone, pulse, start, hold, release, arrive, end, registerTarget, measureTarget }),
+    [info, heldDone, pulse, start, hold, release, arrive, end, registerTarget, measureTarget]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

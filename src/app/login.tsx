@@ -16,12 +16,10 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SoftGlow } from '@/components/soft-glow';
 import { BigButton } from '@/components/big-button';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { GetAppCard } from '@/components/get-app-card';
 import { Icon } from '@/components/icon';
-import { Illo } from '@/components/illo';
 import { LanguageSwitch } from '@/components/language-switch';
 import { Logo } from '@/components/logo';
 import { Appear, useShake } from '@/components/motion';
@@ -109,15 +107,10 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled">
           <View style={styles.inner}>
             <View style={styles.topBar}>
-              <Logo size={sz(24)} color={Colors.plum} />
+              <Logo size={sz(24)} color={Colors.brand} />
             </View>
             <LanguageSwitch />
 
-            {/* Hero */}
-            <Appear from="scale" duration={500} style={styles.hero}>
-              <SoftGlow width={sz(300)} color="#5B90E6" opacity={0.22} style={styles.heroGlow} />
-              <Illo name="hotel" size={sz(170)} tint={Colors.violet} />
-            </Appear>
             <Appear delay={80}>
               <Text style={styles.title}>{locked && rememberedName ? t('login.welcomeBack', { name: rememberedName }) : t('login.hello')}</Text>
               <Text style={styles.sub}>{t('login.sub')}</Text>
@@ -443,14 +436,7 @@ const styles = StyleSheet.create({
     marginBottom: Space.sm,
   },
 
-  hero: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: sz(200),
-    marginTop: Space.md,
-  },
-  heroGlow: { position: 'absolute' },
-  title: { ...Type.display, color: Colors.ink, textAlign: 'center' },
+  title: { ...Type.display, color: Colors.ink, textAlign: 'center', marginTop: sz(48) },
   sub: { ...Type.body, color: Colors.inkSoft, textAlign: 'center' },
 
   fieldLabel: {

@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, glow, nf, Radius, shadowSm, sz, TOUCH } from '@/constants/theme';
+import { Colors, nf, Radius, shadowSm, sz, TOUCH } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 
 import { Icon } from './icon';
@@ -11,11 +10,11 @@ import type { IconName } from './status';
 
 type Variant = 'primary' | 'success' | 'danger' | 'secondary' | 'ghost';
 
-/** gradient stops + glow colour per variant */
-const FILLED: Record<'primary' | 'success' | 'danger', { colors: [string, string]; glow: string }> = {
-  primary: { colors: ['#3A72DC', Colors.plum], glow: Colors.plum },
-  success: { colors: ['#2FB36A', '#16854B'], glow: '#1FA35C' },
-  danger: { colors: ['#E0566F', '#C23452'], glow: '#C23452' },
+/** solid fill per variant (no gradient, no glow): brand blue to act, green to finish, red for danger */
+const FILLED: Record<'primary' | 'success' | 'danger', string> = {
+  primary: Colors.brand,
+  success: Colors.green.fg,
+  danger: Colors.rose.fg,
 };
 
 interface Props {
@@ -31,8 +30,7 @@ interface Props {
 }
 
 /**
- * The one main action on a screen. Filled variants use a soft gradient,
- * a top highlight and a coloured glow — clearly "the button to press".
+ * The one main action on a screen: a solid colour button (blue, green for Done, red for danger). No gradient or glow.
  */
 export function BigButton({ label, icon, trailingIcon, onPress, variant = 'primary', size = 'lg', loading, disabled, style }: Props) {
   const height = size === 'xl' ? 76 : size === 'lg' ? 62 : TOUCH;
@@ -71,17 +69,8 @@ export function BigButton({ label, icon, trailingIcon, onPress, variant = 'prima
         disabled={disabled || loading}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={[{ height, borderRadius: radius }, glow(f.glow, 0.32), style]}>
-        <LinearGradient colors={f.colors} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={[styles.fill, { borderRadius: radius }]}>
-          {/* glossy top highlight */}
-          <LinearGradient
-            colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
-            style={[styles.highlight, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
-            pointerEvents="none"
-          />
-          <View style={[styles.innerRing, { borderRadius: radius }]} pointerEvents="none" />
-          {content}
-        </LinearGradient>
+        style={[{ height, borderRadius: radius }, style]}>
+        <View style={[styles.fill, { borderRadius: radius, backgroundColor: f }]}>{content}</View>
       </PressableScale>
     );
   }
@@ -105,8 +94,6 @@ const styles = StyleSheet.create({
   // Not `flex: 1`: on native that makes the button count as 0 tall when its parent sizes to content
   // (a sheet), so the last button hung off the bottom of the screen. The fixed height is enough.
   plain: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: sz(24), overflow: 'hidden' },
-  highlight: { position: 'absolute', top: 0, left: 0, right: 0, height: '55%' },
-  innerRing: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: sz(10) },
   label: { fontFamily: 'Inter_600SemiBold' },
   secondary: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.hairline },

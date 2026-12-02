@@ -6,7 +6,8 @@ import type { ChannelKind } from '@/data/types';
 
 import { Icon } from './icon';
 
-const PALETTE = ['#5B90E6', '#2457C5', '#18804A', '#B25E09', '#C23452', '#6D3FC4', '#0E7C86', '#9B4D16'];
+// muted, low-saturation tones: tells people apart without adding loud colour
+const PALETTE = ['#5B6B82', '#61756A', '#7A6B5E', '#6B6584', '#5D7680', '#7A6571'];
 
 /** Stable colour per name, so the same person always looks the same. */
 export const colorFor = (name: string) => PALETTE[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
@@ -27,9 +28,9 @@ export function Avatar({ name, kind = 'direct', size = 52, online }: { name: str
   const r = size / 2;
   if (kind === 'assistant') {
     return (
-      <LinearGradient colors={['#222B3B', Colors.night]} style={[styles.base, { width: size, height: size, borderRadius: r }]}>
-        <Icon name="creation" size={size * 0.46} color="#BCD3F6" />
-      </LinearGradient>
+      <View style={[styles.base, { width: size, height: size, borderRadius: r, backgroundColor: Colors.brand }]}>
+        <Icon name="creation" size={size * 0.46} color={Colors.white} />
+      </View>
     );
   }
   if (kind === 'channel') {

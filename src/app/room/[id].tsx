@@ -18,7 +18,7 @@ import { StickyBar, stickyScroll } from '@/components/sticky-bar';
 import { Tag } from '@/components/tag';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, COMPACT, Font, fz, MaxWidth, nf, Radius, shadow, shadowSm, Space, sz, type Tint, Type } from '@/constants/theme';
+import { Colors, Font, fz, MaxWidth, nf, Radius, shadowSm, Space, sz, type Tint, Type } from '@/constants/theme';
 import type { IssueReport, RoomStatus } from '@/data/types';
 import { useI18n } from '@/i18n';
 import { api } from '@/services/api';
@@ -72,16 +72,9 @@ export default function RoomScreen() {
     try {
       await setRoomStatus(room.id, next);
       if (next === 'clean') {
-        // Hand off to the app-level celebration, and go back to Rooms underneath it —
-        // when it ends, the coin flies into the Rooms progress pill.
-        const before = rooms.filter((r) => r.id !== room.id && isDone(r.status)).length;
-        celebration.start({
-          title: t('room.nice'),
-          subtitle: `${t('room.title', { n: room.number })} · ${t('status.clean')}`,
-          progress: t('rooms.progress', { done: before + 1, total: rooms.length }),
-          fromDone: before,
-          toDone: before + 1,
-        });
+        // Straight back to Rooms, no celebration. The progress bar holds the old count until
+        // Rooms is in view, then slides to the new one — that slide is the confirmation.
+        celebration.hold(rooms.filter((r) => r.id !== room.id && isDone(r.status)).length);
         router.back();
       }
     } finally {
@@ -163,12 +156,9 @@ export default function RoomScreen() {
             scrollEventThrottle={16}
             contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Space.md }]}>
             <View style={[styles.inner, { gap: Space.md }]}>
-              {/* Hero: one calm card — the number, ONE status pill (with the live time while cleaning),
-                  and the room facts as plain text. Stop lives in the bottom bar, not here. */}
-              <View style={[styles.hero, shadow]}>
-                <Appear key={`bg-${room.status}`} from="fade" duration={450} style={StyleSheet.absoluteFill}>
-                  <LinearGradient colors={[s.tint.bg, Colors.white]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-                </Appear>
+              {/* Hero: same pastel as the room's card on Rooms (one hue per card), status in a white chip,
+                  room facts on a white strip. Stop lives in the bottom bar, not here. */}
+              <View style={[styles.hero, { backgroundColor: s.tint.wash }]}>
                 <View style={styles.heroTop}>
                   <View style={{ flex: 1 }}>
                     <View style={styles.heroLabelRow}>
@@ -184,7 +174,7 @@ export default function RoomScreen() {
                       <Text style={[styles.heroLabel, { marginLeft: Space.xs }]}>{t('room.title', { n: '' }).trim().toUpperCase()}</Text>
                       {room.rush && (
                         <View style={styles.rush}>
-                          <Icon name="fire" size={sz(15)} color={Colors.rose.fg} loop />
+                          <Icon name="fire" size={sz(15)} color={Colors.rose.fg} />
                           <Text style={styles.rushText}>{t('rooms.first')}</Text>
                         </View>
                       )}
@@ -195,20 +185,19 @@ export default function RoomScreen() {
                         {room.status === 'in_progress' ? (
                           // status + live time in one pill
                           <View
-                            style={[styles.live, { backgroundColor: s.tint.bg, borderColor: s.tint.border }]}
+                            style={[styles.live, styles.chip]}
                             accessibilityLabel={`${t(s.label)}, ${t('room.timer', { m: Math.floor(elapsed / 60) })}`}>
-                            <Icon name={s.icon} size={sz(18)} color={s.tint.fg} loop playOnMount />
+                            <Icon name={s.icon} size={sz(18)} color={s.tint.fg} />
                             <Text style={[styles.liveLabel, { color: s.tint.fg }]}>{t(s.label)}</Text>
-                            <View style={[styles.liveSep, { backgroundColor: s.tint.border }]} />
-                            <Text style={[styles.liveTime, { color: s.tint.fg }]}>{formatElapsed(elapsed)}</Text>
+                            <View style={[styles.liveSep, { backgroundColor: Colors.plumLine }]} />
+                            <Text style={[styles.liveTime, { color: Colors.inkSoft }]}>{formatElapsed(elapsed)}</Text>
                           </View>
                         ) : (
-                          <Tag size="md" label={t(s.label)} icon={s.icon} tint={s.tint} playOnMount />
+                          <Tag chip size="md" label={t(s.label)} icon={s.icon} tint={s.tint} />
                         )}
                       </Appear>
                     </View>
                   </View>
-                  {room.status !== 'in_progress' && <Illo name={ct.illo} size={HERO_ILLO} tint={s.tint} />}
                 </View>
                 {/* facts: one split pill across the card — each part keeps its colour, blending into the next */}
                 <FactBar
@@ -383,21 +372,13 @@ type FactItem = { icon: IconName; label: string; tint: Tint };
  * The background runs from one part's colour into the next, so it reads as a single object.
  */
 function FactBar({ facts }: { facts: FactItem[] }) {
-  const n = facts.length;
   return (
     <View style={styles.factBar}>
-      <LinearGradient
-        colors={facts.map((f) => f.tint.bg) as [string, string, ...string[]]}
-        locations={facts.map((_, i) => (n === 1 ? 0 : (i + 0.5) / n)) as [number, number, ...number[]]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={StyleSheet.absoluteFill}
-      />
       {facts.map((f, i) => (
         // longer labels give up space first, so short ones ("Floor 1") never get cut
         <View key={f.label} style={[styles.factPart, i > 0 && styles.factDivider, { flexShrink: f.label.length }]}>
-          <Icon name={f.icon} size={sz(14)} color={f.tint.fg} />
-          <Text style={[styles.factText, { color: f.tint.fg }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <Icon name={f.icon} size={sz(14)} color={Colors.inkSoft} />
+          <Text style={[styles.factText, { color: Colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {f.label}
           </Text>
         </View>
@@ -487,7 +468,6 @@ function formatElapsed(sec: number) {
   return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
-const HERO_ILLO = COMPACT ? sz(66) : sz(76);
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
@@ -519,7 +499,7 @@ const styles = StyleSheet.create({
   heroLabel: { ...Type.overline, color: Colors.inkFaint },
   number: { fontFamily: Font.bold, fontSize: nf(sz(52)), letterSpacing: -2, lineHeight: nf(sz(60)), color: Colors.ink },
 
-  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: '#FFB547', boxShadow: '0 0 8px #FFB547' } as object,
+  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: '#FFB547' },
 
   factBar: {
     flexDirection: 'row',
@@ -527,8 +507,7 @@ const styles = StyleSheet.create({
     height: sz(40),
     marginTop: Space.md,
     borderRadius: Radius.pill,
-    borderWidth: 1,
-    borderColor: 'rgba(18,26,40,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.75)',
     overflow: 'hidden',
   },
   // parts may shrink (text shrinks, then ellipsizes) so the bar never runs past the card edge
@@ -543,11 +522,12 @@ const styles = StyleSheet.create({
     gap: sz(4),
     paddingHorizontal: sz(6),
   },
-  factDivider: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.9)' },
+  factDivider: { borderLeftWidth: 1, borderLeftColor: Colors.hairline },
   factText: { fontFamily: Font.semibold, fontSize: fz(13), flexShrink: 1 },
   rush: { flexDirection: 'row', alignItems: 'center', gap: sz(3) },
   rushText: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.rose.fg },
-  live: { flexDirection: 'row', alignItems: 'center', gap: sz(7), height: sz(36), paddingHorizontal: sz(13), borderRadius: Radius.pill, borderWidth: 1 },
+  live: { flexDirection: 'row', alignItems: 'center', gap: sz(7), height: sz(36) },
+  chip: { backgroundColor: Colors.white, paddingHorizontal: sz(12), borderRadius: Radius.md },
   liveLabel: { fontFamily: Font.semibold, fontSize: fz(15) },
   liveSep: { width: 1, height: sz(16) },
   liveTime: { fontFamily: Font.bold, fontSize: fz(15), fontVariant: ['tabular-nums'] },

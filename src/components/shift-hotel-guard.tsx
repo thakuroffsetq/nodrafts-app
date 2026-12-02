@@ -175,7 +175,7 @@ export function ShiftHotelGuard() {
           </View>
           {ask.busyRoom && (
             <View style={styles.busy}>
-              <Icon name="timer-sand" size={sz(16)} color={Colors.amber.fg} loop />
+              <Icon name="timer-sand" size={sz(16)} color={Colors.amber.fg} />
               <Text style={styles.busyText}>{t('auto.busy', { n: ask.busyRoom })}</Text>
             </View>
           )}

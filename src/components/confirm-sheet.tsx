@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, fz, glow, Radius, Space, sz, Type, type Tint } from '@/constants/theme';
+import { Colors, fz, Radius, Space, sz, Type, type Tint } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 
 import { BigButton } from './big-button';
@@ -41,7 +41,7 @@ export function ConfirmSheet({
   return (
     <Sheet visible={visible} onClose={onClose}>
       <View style={styles.center}>
-        <View style={[styles.badge, { backgroundColor: tint.bg, borderColor: tint.border }, glow(tint.fg, 0.14)]}>
+        <View style={[styles.badge, { backgroundColor: tint.bg, borderColor: tint.border }]}>
           <Icon name={icon} size={sz(44)} color={tint.fg} playOnMount />
         </View>
         <Text style={styles.title}>{title}</Text>

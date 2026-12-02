@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, hexA, Radius, sz, Type, type Tint } from '@/constants/theme';
+import { Colors, Radius, sz, Type, type Tint } from '@/constants/theme';
 
 import { Icon } from './icon';
 import type { IconName } from './status';
 
 /**
- * Soft tinted pill: tint background, hairline tint border, line icon, coloured label.
- * `size="lg"` is used for the main status on a room.
+ * Status label: the icon carries the status colour, the word stays dark. No tinted pill —
+ * colour is kept to one small mark (iOS-utility style). `size="lg"` for the main status on a room.
  */
 export function Tag({
   label,
@@ -17,6 +17,8 @@ export function Tag({
   style,
   loop,
   playOnMount,
+  chip,
+  progress,
 }: {
   label: string;
   icon?: IconName;
@@ -26,19 +28,30 @@ export function Tag({
   /** Keep the icon moving (live states). */
   loop?: boolean;
   playOnMount?: boolean;
+  /** White pill with the word in the status colour — for sitting on a pastel card. */
+  chip?: boolean;
+  /** 0..1 — the chip's own background fills from the left in the status colour (e.g. checklist progress). */
+  progress?: number;
 }) {
   const s = SIZES[size];
   return (
     <View
       style={[
         styles.tag,
-        { backgroundColor: tint.bg, borderColor: tint.border, height: s.h, paddingHorizontal: s.px, gap: s.gap },
-        { boxShadow: `0 1px 0 ${hexA('#FFFFFF', 0.8)} inset, 0 2px 6px ${hexA(tint.fg, 0.08)}` } as object,
+        { height: s.h, gap: s.gap },
+        chip && { backgroundColor: Colors.white, paddingHorizontal: s.px, borderRadius: Radius.md },
+        progress !== undefined && { overflow: 'hidden' },
         style,
       ]}>
+      {progress !== undefined && (
+        <View
+          pointerEvents="none"
+          style={[styles.fill, { backgroundColor: tint.border, width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }]}
+        />
+      )}
       {icon && <Icon name={icon} size={s.icon} color={tint.fg} loop={loop} playOnMount={playOnMount} />}
       {/* long words ("Do not disturb") shrink a little to fit the pill, then ellipsize — never spill out */}
-      <Text style={[s.text, { color: tint.fg, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+      <Text style={[s.text, { color: chip ? tint.fg : Colors.ink, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
       </Text>
     </View>
@@ -52,5 +65,6 @@ const SIZES = {
 };
 
 const styles = StyleSheet.create({
-  tag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: Radius.pill, borderWidth: 1, maxWidth: '100%' },
+  tag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%' },
+  fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
 });

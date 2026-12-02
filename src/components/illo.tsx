@@ -1,8 +1,6 @@
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
 
-import { Colors, type Tint } from '@/constants/theme';
+import { Colors, Radius, type Tint } from '@/constants/theme';
 
 import { Icon } from './icon';
 import type { IconName } from './status';
@@ -34,16 +32,8 @@ export type IlloName =
   | 'soap'
   | 'trash-bin';
 
-/** Every PNG in assets/illos is picked up automatically — just drop files in. */
-type MetroContext = { keys(): string[]; (id: string): number };
-const ctx = (require as unknown as { context(dir: string, recursive: boolean, filter: RegExp): MetroContext }).context('../../assets/illos', false, /\.png$/);
-const SOURCES: Partial<Record<IlloName, number>> = {};
-for (const key of ctx.keys()) {
-  const name = key.replace('./', '').replace('.png', '') as IlloName;
-  SOURCES[name] = ctx(key);
-}
-
-const FALLBACK: Record<IlloName, IconName> = {
+/** Each picture slot is drawn with a Lucide line icon (see icon.tsx). */
+const ICON: Record<IlloName, IconName> = {
   broom: 'broom',
   bed: 'bed-outline',
   suitcase: 'bag-suitcase-outline',
@@ -65,41 +55,44 @@ const FALLBACK: Record<IlloName, IconName> = {
   padlock: 'lock-outline',
   'cleaning-cart': 'cart-outline',
   warning: 'alert-outline',
-  broken: 'hammer',
+  broken: 'package-x',
   bathtub: 'bath',
   soap: 'soap',
   'trash-bin': 'trash',
 };
 
-export const hasIllo = (name: IlloName) => !!SOURCES[name];
-
 /**
- * 3D illustration slot. Renders the thiings.co image if present,
- * otherwise a soft tinted tile with a line icon (same footprint).
+ * Picture slot: a flat, softly tinted tile with a Lucide line icon. (Replaced the 3D
+ * illustrations, which read as too cartoony for an enterprise app.) Same footprint as before.
+ * `bare` drops the tile; `play` passes through to the icon's small lucide-animated motion.
  */
-export function Illo({ name, size = 64, tint = Colors.violet, bare = false }: { name: IlloName; size?: number; tint?: Tint; bare?: boolean }) {
-  const src = SOURCES[name];
-  if (src) {
-    return <Image source={src} style={{ width: size, height: size }} contentFit="contain" accessibilityIgnoresInvertColors />;
-  }
-  if (bare) return <Icon name={FALLBACK[name]} size={size * 0.6} color={tint.fg} />;
+export function Illo({
+  name,
+  size = 64,
+  tint = Colors.slate,
+  bare = false,
+  play,
+}: {
+  name: IlloName;
+  size?: number;
+  tint?: Tint;
+  bare?: boolean;
+  play?: unknown;
+}) {
+  if (bare) return <Icon name={ICON[name]} size={size * 0.6} color={tint.fg} play={play} />;
   return (
-    <LinearGradient
-      colors={[Colors.white, tint.bg]}
-      start={{ x: 0.2, y: 0 }}
-      end={{ x: 0.8, y: 1 }}
+    <View
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.3,
+        borderRadius: Math.min(Radius.lg, size * 0.24),
+        backgroundColor: tint.bg,
         borderWidth: 1,
         borderColor: tint.border,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <View>
-        <Icon name={FALLBACK[name]} size={size * 0.48} color={tint.fg} />
-      </View>
-    </LinearGradient>
+      <Icon name={ICON[name]} size={size * 0.46} color={tint.fg} play={play} />
+    </View>
   );
 }

@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BiometricOffer } from '@/components/biometric-offer';
-import { CelebrationHost } from '@/components/celebration-host';
 import { SplashOverlay } from '@/components/splash-overlay';
 import { setBrowserChrome } from '@/services/browser-chrome';
 import { Colors } from '@/constants/theme';
@@ -74,7 +73,6 @@ function RootStack() {
           <Stack.Screen name="chat/[id]" />
         </Stack.Protected>
       </Stack>
-      <CelebrationHost />
       <BiometricOffer />
       <SplashOverlay ready={ready && fontsReady && boot !== 'loading'} />
     </View>

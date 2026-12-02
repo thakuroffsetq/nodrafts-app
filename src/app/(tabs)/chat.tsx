@@ -257,21 +257,21 @@ function Row({ thread, person, last, onPress }: { thread: ChatThread; person?: P
 
   return (
     <PressableScale onPress={onPress} style={[styles.row, !last && styles.divider]} accessibilityRole="button" accessibilityLabel={thread.name}>
-      <Avatar name={thread.name} kind={thread.kind} size={sz(52)} online={person?.online} />
-      <View style={{ flex: 1, gap: 3 }}>
+      <Avatar name={thread.name} kind={thread.kind} size={sz(44)} online={person?.online} />
+      <View style={{ flex: 1, gap: sz(4) }}>
         <View style={styles.rowTop}>
-          <Text style={[styles.name, unread && { fontFamily: Font.bold }]} numberOfLines={1}>
+          <Text style={[styles.name, unread && { fontFamily: Font.semibold }]} numberOfLines={1}>
             {thread.kind === 'channel' ? `# ${thread.name}` : thread.name}
           </Text>
           {thread.pinned && <Icon name="pin" size={sz(13)} color={Colors.inkFaint} />}
           {thread.muted && <Icon name="bell-off" size={sz(13)} color={Colors.inkFaint} />}
-          <Text style={[styles.time, unread && { color: Colors.plum, fontFamily: Font.semibold }]}>
+          <Text style={[styles.time, unread && { color: Colors.plum, fontFamily: Font.medium }]}>
             {thread.lastMessage ? relTime(thread.lastAt, lang, t('chat.now')) : ''}
           </Text>
         </View>
         <View style={styles.rowTop}>
           {thread.lastMine && thread.lastStatus && <ReadTicks status={thread.lastStatus} color={Colors.inkFaint} readColor="#2F8CEB" size={sz(17)} />}
-          <Text style={[styles.preview, unread && { color: Colors.ink, fontFamily: Font.medium }]} numberOfLines={1}>
+          <Text style={[styles.preview, unread && { color: Colors.ink }]} numberOfLines={1}>
             {thread.lastMine ? (
               <Text style={styles.from}>{t('chat.you')}: </Text>
             ) : thread.lastFrom ? (
@@ -296,7 +296,7 @@ function PersonRow({ person, last, onPress }: { person: Person; last: boolean; o
   const { t } = useI18n();
   return (
     <PressableScale onPress={onPress} style={[styles.row, !last && styles.divider]} accessibilityRole="button" accessibilityLabel={person.name}>
-      <Avatar name={person.name} size={sz(52)} online={person.online} />
+      <Avatar name={person.name} size={sz(44)} online={person.online} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={styles.name} numberOfLines={1}>
           {person.name}
@@ -342,9 +342,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.card,
     borderRadius: Radius.pill,
     paddingHorizontal: Space.lg,
-    height: sz(50),
+    height: sz(44),
   },
-  searchInput: { flex: 1, fontFamily: Font.regular, fontSize: fz(17), color: Colors.ink, height: '100%', outlineStyle: 'none' } as object,
+  searchInput: { flex: 1, fontFamily: Font.regular, fontSize: fz(16), color: Colors.ink, height: '100%', outlineStyle: 'none' } as object,
   clear: { width: sz(22), height: sz(22), borderRadius: sz(11), backgroundColor: Colors.inkFaint, alignItems: 'center', justifyContent: 'center' },
 
   body: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg, gap: Space.xs },
@@ -357,13 +357,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: sz(6),
-    height: sz(38),
-    paddingHorizontal: sz(14),
+    height: sz(34),
+    paddingHorizontal: sz(12),
     borderRadius: Radius.pill,
     backgroundColor: Colors.card,
   },
   chipOn: { backgroundColor: Colors.plum },
-  chipText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.inkSoft },
+  chipText: { fontFamily: Font.medium, fontSize: fz(14), color: Colors.inkSoft },
   chipTextOn: { color: Colors.white },
   chipCount: {
     minWidth: sz(20),
@@ -376,16 +376,16 @@ const styles = StyleSheet.create({
   },
   chipCountOn: { backgroundColor: 'rgba(255,255,255,0.22)' },
   chipCountHot: { backgroundColor: Colors.plum },
-  chipCountText: { fontFamily: Font.semibold, fontSize: fz(11), color: Colors.inkSoft },
+  chipCountText: { fontFamily: Font.medium, fontSize: fz(11), color: Colors.inkSoft },
 
   group: { backgroundColor: Colors.card, borderRadius: Radius.lg, paddingHorizontal: Space.lg, marginBottom: Space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.md, minHeight: sz(76) },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: sz(16), minHeight: sz(72) },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: sz(6) },
-  name: { ...Type.bodyStrong, color: Colors.ink, flexShrink: 1, marginRight: 'auto' },
-  time: { ...Type.caption, color: Colors.inkFaint, marginLeft: Space.sm },
-  preview: { ...Type.callout, color: Colors.inkSoft, flex: 1 },
-  from: { fontFamily: Font.semibold, color: Colors.inkSoft },
+  name: { fontFamily: Font.medium, fontSize: fz(16), lineHeight: fz(21), color: Colors.ink, flexShrink: 1, marginRight: 'auto' },
+  time: { fontFamily: Font.regular, fontSize: fz(12), color: Colors.inkFaint, marginLeft: Space.sm },
+  preview: { fontFamily: Font.regular, fontSize: fz(14), lineHeight: fz(19), color: Colors.inkSoft, flex: 1 },
+  from: { fontFamily: Font.medium, color: Colors.inkSoft },
   members: { ...Type.caption, color: Colors.inkFaint },
   badge: {
     minWidth: sz(22),

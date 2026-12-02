@@ -16,7 +16,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { ReadTicks } from '@/components/read-ticks';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, glow, MaxWidth, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, MaxWidth, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import type { ChatMessage, ChatThread, Person } from '@/data/types';
 import { localeTag, useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
@@ -226,7 +226,8 @@ export default function ChatThreadScreen() {
 /** Big one-tap openers for an empty chat. */
 const STARTERS: StringKey[] = ['chat.quick.hi', 'chat.quick.ok', 'chat.quick.help'];
 
-const AUTHOR_COLORS = [Colors.violet.fg, Colors.blue.fg, Colors.green.fg, Colors.amber.fg, Colors.rose.fg];
+// muted tones (same family as the avatars) — tells senders apart without loud colour
+const AUTHOR_COLORS = ['#5B6B82', '#61756A', '#7A6B5E', '#6B6584', '#5D7680'];
 const authorColor = (name: string) => AUTHOR_COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AUTHOR_COLORS.length];
 
 /** WhatsApp-style bubble: time (and ✓✓ for mine) sit inside the bubble, bottom-right. */
@@ -247,7 +248,7 @@ function SendButton({ active, plays, onPress }: { active: boolean; plays: number
         feedback={false}
         onPress={onPress}
         disabled={!active}
-        style={[styles.send, active ? glow(Colors.plum, 0.3) : null]}
+        style={styles.send}
         accessibilityRole="button"
         accessibilityLabel="Send">
         <Icon name="arrow-up" size={sz(24)} color={Colors.white} strokeWidth={2.6} play={plays} />
@@ -272,7 +273,7 @@ function Bubble({ msg, first, time, animate }: { msg: ChatMessage; first: boolea
     </>
   );
   const bubble = mine ? (
-    <LinearGradient colors={['#3A72DC', Colors.plum]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
+    <LinearGradient colors={[Colors.plum, Colors.plum]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
       {body}
     </LinearGradient>
   ) : (
@@ -298,14 +299,14 @@ const styles = StyleSheet.create({
   headerInner: { flexDirection: 'row', alignItems: 'center', gap: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
   headerSub: { ...Type.caption, color: Colors.inkSoft, marginTop: -1 },
-  title: { ...Type.headline, color: Colors.ink, flex: 1 },
+  title: { ...Type.headline, fontFamily: Font.medium, color: Colors.ink, flex: 1 },
   list: { flexGrow: 1, paddingHorizontal: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Space.xl, gap: Space.sm },
   emptyTitle: { ...Type.headline, color: Colors.ink, marginTop: Space.md },
   emptySub: { ...Type.body, color: Colors.inkSoft, textAlign: 'center' },
   starters: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Space.sm, marginTop: Space.lg },
   starter: { height: sz(48), paddingHorizontal: Space.lg, borderRadius: Radius.pill, backgroundColor: Colors.card, justifyContent: 'center' },
-  starterText: { fontFamily: Font.semibold, fontSize: fz(16), color: Colors.ink },
+  starterText: { fontFamily: Font.medium, fontSize: fz(16), color: Colors.ink },
   dayChip: {
     alignSelf: 'center',
     backgroundColor: Colors.card,
@@ -322,7 +323,7 @@ const styles = StyleSheet.create({
   mineTail: { borderTopRightRadius: 4 },
   theirs: { backgroundColor: Colors.card },
   theirsTail: { borderTopLeftRadius: 4 },
-  author: { fontFamily: Font.semibold, fontSize: fz(13), marginBottom: 2 },
+  author: { fontFamily: Font.medium, fontSize: fz(13), marginBottom: 2 },
   msg: { fontFamily: Font.regular, fontSize: fz(17), lineHeight: fz(23), color: Colors.ink, flexShrink: 1 },
   content: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: sz(10) },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 'auto', marginBottom: -1, height: sz(18) },
