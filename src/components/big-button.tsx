@@ -33,7 +33,7 @@ interface Props {
  * The one main action on a screen: a solid colour button (blue, green for Done, red for danger). No gradient or glow.
  */
 export function BigButton({ label, icon, trailingIcon, onPress, variant = 'primary', size = 'lg', loading, disabled, style }: Props) {
-  const height = size === 'xl' ? 76 : size === 'lg' ? 62 : TOUCH;
+  const height = size === 'xl' ? sz(76) : size === 'lg' ? sz(62) : TOUCH; // same scale as the side buttons beside it (Problem? / DND)
   const radius = Radius.lg;
   const font = size === 'xl' ? 22 : size === 'lg' ? 19 : 17;
   const iconSize = size === 'xl' ? 28 : 24;

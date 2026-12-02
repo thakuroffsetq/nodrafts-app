@@ -15,12 +15,46 @@ import { Platform } from 'react-native';
  *   error    it failed — wrong password                                  (notification)
  *
  * iOS/Android use the Taptic engine via expo-haptics. In a phone browser, Android Chrome
- * gets short matching vibration patterns (iOS Safari has no vibration API, so it's silent).
+ * gets short matching vibration patterns; iPhone Safari gets one light tick (see iosTick).
  * A tiny guard stops two haptics in the same instant from stacking — the stronger one wins.
  */
 
 const native = Platform.OS !== 'web';
 const canVibrate = !native && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+
+/**
+ * iPhone/iPad browsers have no vibration API. Workaround: since iOS 18, Safari plays a light
+ * system haptic when a native switch (<input type="checkbox" switch>) is toggled — so we keep one
+ * hidden switch and click its label. Limits: one light tick only (no strengths or patterns), only
+ * during a real tap (not from timers / after network calls), and it's undocumented Apple behaviour.
+ */
+const isIOSWeb =
+  !native &&
+  !canVibrate &&
+  typeof navigator !== 'undefined' &&
+  typeof document !== 'undefined' &&
+  (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+
+let iosSwitch: HTMLLabelElement | null = null;
+function iosTick() {
+  try {
+    if (!iosSwitch) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      input.tabIndex = -1;
+      label.appendChild(input);
+      label.setAttribute('aria-hidden', 'true');
+      label.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;';
+      document.body.appendChild(label);
+      iosSwitch = label;
+    }
+    iosSwitch.click();
+  } catch {
+    // no DOM / blocked — haptics are a nice-to-have
+  }
+}
 
 let last = 0;
 let lastWeight = 0;
@@ -39,7 +73,7 @@ function fire(weight: number, nativeFn: () => Promise<void>, webPattern: number 
     } catch {
       // vibration blocked (no user gesture yet) — ignore
     }
-  }
+  } else if (isIOSWeb) iosTick();
 }
 
 const impact = (s: Haptics.ImpactFeedbackStyle) => () => Haptics.impactAsync(s);
