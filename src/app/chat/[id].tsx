@@ -105,7 +105,8 @@ export default function ChatThreadScreen() {
                 style={StyleSheet.absoluteFill}
                 data={loading ? [] : messages}
                 keyExtractor={(m) => m.id}
-                contentContainerStyle={[styles.list, { paddingTop: headerH + Space.sm, paddingBottom: composerH + Space.md }]}
+                // start below the header's soft fade band (its paddingBottom), so the first item ("Today") isn't blurred
+                contentContainerStyle={[styles.list, { paddingTop: headerH + HEADER_FADE + Space.xs, paddingBottom: composerH + Space.md }]}
                 onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
                 keyboardShouldPersistTaps="handled"
                 ListHeaderComponent={
@@ -145,6 +146,8 @@ export default function ChatThreadScreen() {
                       animate={!!initialIds && !initialIds.has(item.id)}
                       msg={item}
                       first={first}
+                      // sender names only where several people post (channels); in a 1:1 chat it's obvious who wrote it
+                      showAuthor={thread?.kind === 'channel'}
                       time={new Date(item.at).toLocaleTimeString(localeTag(lang), { hour: 'numeric', minute: '2-digit' })}
                     />
                   );
@@ -257,11 +260,11 @@ function SendButton({ active, plays, onPress }: { active: boolean; plays: number
   );
 }
 
-function Bubble({ msg, first, time, animate }: { msg: ChatMessage; first: boolean; time: string; animate: boolean }) {
+function Bubble({ msg, first, time, animate, showAuthor }: { msg: ChatMessage; first: boolean; time: string; animate: boolean; showAuthor: boolean }) {
   const mine = msg.fromMe;
   const body = (
     <>
-      {!mine && first && <Text style={[styles.author, { color: authorColor(msg.author) }]}>{msg.author}</Text>}
+      {!mine && first && showAuthor && <Text style={[styles.author, { color: authorColor(msg.author) }]}>{msg.author}</Text>}
       {/* Text + meta wrap together: same line when it fits, meta drops below-right when it doesn't. */}
       <View style={styles.content}>
         <Text style={[styles.msg, mine && { color: Colors.white }]}>{msg.text}</Text>
@@ -292,10 +295,13 @@ function Bubble({ msg, first, time, animate }: { msg: ChatMessage; first: boolea
   );
 }
 
+/** soft fade band under the frosted header — content starts below it */
+const HEADER_FADE = Space.xl + Space.sm;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
   // floating header: extra bottom padding is where the blur fades out
-  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: Space.lg, paddingBottom: Space.xl + Space.sm, zIndex: 5 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: Space.lg, paddingBottom: HEADER_FADE, zIndex: 5 },
   headerInner: { flexDirection: 'row', alignItems: 'center', gap: Space.md, width: '100%', maxWidth: MaxWidth, alignSelf: 'center' },
   back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
   headerSub: { ...Type.caption, color: Colors.inkSoft, marginTop: -1 },
