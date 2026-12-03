@@ -3,7 +3,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 
 
-import { Colors, Font, fz, sz } from '@/constants/theme';
+import { Colors, Font, fz, hexA, sz } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { setBrowserChrome } from '@/services/browser-chrome';
 
@@ -71,7 +71,7 @@ export function SplashOverlay({ ready }: { ready: boolean }) {
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
-  tag: { color: 'rgba(255,255,255,0.7)', fontSize: fz(13), fontFamily: Font.semibold, letterSpacing: 2.4 },
+  tag: { color: hexA(Colors.white, 0.7), fontSize: fz(13), fontFamily: Font.semibold, letterSpacing: 2.4 },
   dots: { position: 'absolute', bottom: sz(90), flexDirection: 'row', gap: sz(8) },
   dot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.white },
 });

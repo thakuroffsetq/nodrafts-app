@@ -15,9 +15,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Colors, hexA } from '@/constants/theme';
+
 import { useBlurTarget } from './blur-target';
 
-const TINT = 'rgba(246,248,251,';
+/** the page background colour at a given opacity */
+const tint = (a: number) => hexA(Colors.bg, a);
 
 export function Frosted({
   fade = 'bottom',
@@ -53,7 +56,7 @@ export function Frosted({
             {
               opacity: opacity ?? 1,
               // modest saturation so colourful content (e.g. the plum Today card) blurs to a calm neutral, not a vivid smear
-              backgroundColor: `${TINT}0.74)`,
+              backgroundColor: tint(0.74),
               backdropFilter: 'blur(24px) saturate(1.2)',
               WebkitBackdropFilter: 'blur(24px) saturate(1.2)',
               maskImage: mask,
@@ -74,13 +77,13 @@ export function Frosted({
                   style={StyleSheet.absoluteFill}
                 />
                 <LinearGradient
-                  colors={fade === 'bottom' ? [`${TINT}0.55)`, `${TINT}1)`] : [`${TINT}1)`, `${TINT}0.55)`]}
+                  colors={fade === 'bottom' ? [tint(0.55), tint(1)] : [tint(1), tint(0.55)]}
                   style={StyleSheet.absoluteFill}
                 />
               </View>
               {/* edge: the canvas colour starts almost solid (hiding where the glass stops) and melts to clear */}
               <LinearGradient
-                colors={fade === 'bottom' ? [`${TINT}1)`, `${TINT}0.7)`, `${TINT}0)`] : [`${TINT}0)`, `${TINT}0.7)`, `${TINT}1)`]}
+                colors={fade === 'bottom' ? [tint(1), tint(0.7), tint(0)] : [tint(0), tint(0.7), tint(1)]}
                 locations={fade === 'bottom' ? [0, 0.4, 1] : [0, 0.6, 1]}
                 style={{ position: 'absolute', left: 0, right: 0, height: edge, [fade === 'bottom' ? 'bottom' : 'top']: 0 }}
               />

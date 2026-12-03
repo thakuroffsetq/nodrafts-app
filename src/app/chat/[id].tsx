@@ -16,7 +16,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { ReadTicks } from '@/components/read-ticks';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, MaxWidth, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, MaxWidth, MutedPalette, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import type { ChatMessage, ChatThread, Person } from '@/data/types';
 import { localeTag, useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
@@ -227,7 +227,7 @@ export default function ChatThreadScreen() {
 const STARTERS: StringKey[] = ['chat.quick.hi', 'chat.quick.ok', 'chat.quick.help'];
 
 // muted tones (same family as the avatars) — tells senders apart without loud colour
-const AUTHOR_COLORS = ['#5B6B82', '#61756A', '#7A6B5E', '#6B6584', '#5D7680'];
+const AUTHOR_COLORS = MutedPalette;
 const authorColor = (name: string) => AUTHOR_COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AUTHOR_COLORS.length];
 
 /** WhatsApp-style bubble: time (and ✓✓ for mine) sit inside the bubble, bottom-right. */
@@ -266,8 +266,8 @@ function Bubble({ msg, first, time, animate }: { msg: ChatMessage; first: boolea
       <View style={styles.content}>
         <Text style={[styles.msg, mine && { color: Colors.white }]}>{msg.text}</Text>
         <View style={styles.meta} pointerEvents="none">
-          <Text style={[styles.metaTime, mine && { color: 'rgba(255,255,255,0.7)' }]}>{time}</Text>
-          {mine && <ReadTicks status={msg.status ?? 'sent'} color="rgba(255,255,255,0.75)" />}
+          <Text style={[styles.metaTime, mine && { color: hexA(Colors.white, 0.7) }]}>{time}</Text>
+          {mine && <ReadTicks status={msg.status ?? 'sent'} color={hexA(Colors.white, 0.75)} />}
         </View>
       </View>
     </>

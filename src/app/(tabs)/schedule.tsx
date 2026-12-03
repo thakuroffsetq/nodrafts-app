@@ -14,7 +14,7 @@ import { Frosted } from '@/components/frosted';
 import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
 import { toISODate } from '@/data/mock';
 import type { Shift } from '@/data/types';
 import { localeTag, useI18n } from '@/i18n';
@@ -237,7 +237,7 @@ export default function ScheduleScreen() {
                           key={iso}
                           style={[styles.day, i < 6 && styles.divider, list.length > 0 && { alignItems: 'flex-start' }, past && { opacity: 0.45 }]}>
                           <View style={[styles.dateBox, isToday && styles.dateBoxToday]}>
-                            <Text style={[styles.dateDow, isToday && { color: 'rgba(255,255,255,0.75)' }]}>
+                            <Text style={[styles.dateDow, isToday && { color: hexA(Colors.white, 0.75) }]}>
                               {d.toLocaleDateString(localeTag(lang), { weekday: 'short' }).toUpperCase().replace('.', '')}
                             </Text>
                             <Text style={[styles.dateNum, isToday && { color: Colors.white }]}>{d.getDate()}</Text>

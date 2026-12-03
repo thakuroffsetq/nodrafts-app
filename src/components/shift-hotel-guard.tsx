@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Font, fz, Radius, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, Radius, Space, sz, Type } from '@/constants/theme';
 import { toISODate } from '@/data/mock';
 import type { Hotel, Room, Shift } from '@/data/types';
 import { localeTag, useI18n } from '@/i18n';
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: Space.md,
     borderRadius: Radius.pill,
     backgroundColor: Colors.night,
-    boxShadow: '0 8px 24px rgba(11,31,58,0.25)',
+    boxShadow: `0 8px 24px ${hexA(Colors.shade, 0.25)}`,
   } as object,
   toastText: { flexShrink: 1, fontFamily: Font.semibold, fontSize: fz(14), color: Colors.white },
 });

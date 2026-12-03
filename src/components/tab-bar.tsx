@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ROLE_TABS, TAB_META, type TabName } from '@/config/roles';
-import { Colors, Font, fz, MaxWidth, Radius, sz } from '@/constants/theme';
+import { Colors, Font, fz, hexA, MaxWidth, Radius, sz } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
@@ -86,13 +86,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     maxWidth: MaxWidth,
-    backgroundColor: 'rgba(255,255,255,0.96)',
+    backgroundColor: hexA(Colors.white, 0.96),
     borderRadius: Radius.xl,
     paddingVertical: sz(8),
     paddingHorizontal: sz(6),
     borderWidth: 1,
     borderColor: Colors.hairline,
-    boxShadow: '0 10px 30px rgba(11,31,58,0.12), 0 2px 6px rgba(11,31,58,0.06)',
+    boxShadow: `0 10px 30px ${hexA(Colors.shade, 0.12)}, 0 2px 6px ${hexA(Colors.shade, 0.06)}`,
   } as object,
   item: { flex: 1, alignItems: 'center', gap: 2, minHeight: sz(60), justifyContent: 'center' },
   pill: { width: sz(60), height: sz(34), borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },

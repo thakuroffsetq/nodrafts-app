@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Colors, Font, fz, Radius, sz } from '@/constants/theme';
+import { Colors, Font, fz, hexA, Radius, sz } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 import { useCelebration } from '@/state/celebration';
 
@@ -169,10 +169,10 @@ const styles = StyleSheet.create({
   fill: {
     height: sz(28),
     borderRadius: sz(8),
-    backgroundColor: '#2EBE6E',
+    backgroundColor: Colors.progressFill,
     alignItems: 'flex-end',
     justifyContent: 'center',
-    boxShadow: '0 0 18px rgba(61,220,132,0.55)',
+    boxShadow: `0 0 18px ${hexA(Colors.glowGreen, 0.55)}`,
   } as object,
   count: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: sz(10) },
   countText: { fontFamily: Font.bold, fontSize: fz(14), color: Colors.night },
@@ -190,5 +190,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: sz(22),
   },
   cardTitle: { fontFamily: Font.bold, fontSize: fz(19), letterSpacing: -0.4, color: Colors.white },
-  cardSub: { fontFamily: Font.medium, fontSize: fz(14), color: 'rgba(255,255,255,0.6)' },
+  cardSub: { fontFamily: Font.medium, fontSize: fz(14), color: hexA(Colors.white, 0.6) },
 });

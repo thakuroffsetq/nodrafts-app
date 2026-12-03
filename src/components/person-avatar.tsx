@@ -1,13 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Font, hexA, nf } from '@/constants/theme';
+import { Colors, Font, hexA, MutedPalette, nf } from '@/constants/theme';
 import type { ChannelKind } from '@/data/types';
 
 import { Icon } from './icon';
 
 // muted, low-saturation tones: tells people apart without adding loud colour
-const PALETTE = ['#5B6B82', '#61756A', '#7A6B5E', '#6B6584', '#5D7680', '#7A6571'];
+const PALETTE = MutedPalette;
 
 /** Stable colour per name, so the same person always looks the same. */
 export const colorFor = (name: string) => PALETTE[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
@@ -67,5 +67,5 @@ export function Avatar({ name, kind = 'direct', size = 52, online }: { name: str
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   initials: { fontFamily: Font.semibold, letterSpacing: -0.3 },
-  dot: { position: 'absolute', right: -1, bottom: -1, backgroundColor: '#2BC46B', borderColor: Colors.bg },
+  dot: { position: 'absolute', right: -1, bottom: -1, backgroundColor: Colors.online, borderColor: Colors.bg },
 });

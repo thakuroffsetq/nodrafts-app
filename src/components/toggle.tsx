@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
-import { Colors, sz } from '@/constants/theme';
+import { Colors, hexA, sz } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 
 import { Icon } from './icon';
@@ -48,8 +48,8 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
         style={[
           styles.track,
           {
-            backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: ['#E9EEF5', Colors.plum] }),
-            borderColor: x.interpolate({ inputRange: [0, 1], outputRange: ['#DDE4EE', Colors.plumDeep] }),
+            backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.trackSoft, Colors.plum] }),
+            borderColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.line, Colors.plumDeep] }),
           },
         ]}>
         {/* ✓ shows on the left when on, ✕ on the right when off */}
@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 1px 2px rgba(11,31,58,0.12), 0 3px 8px rgba(11,31,58,0.10)',
+    boxShadow: `0 1px 2px ${hexA(Colors.shade, 0.12)}, 0 3px 8px ${hexA(Colors.shade, 0.1)}`,
   } as object,
   grip: { flexDirection: 'row', gap: sz(3) },
-  gripLine: { width: 2, height: sz(11), borderRadius: 1, backgroundColor: '#D5DDE8' },
+  gripLine: { width: 2, height: sz(11), borderRadius: 1, backgroundColor: Colors.grip },
 });

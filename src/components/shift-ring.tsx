@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { Colors, Font, fz, sz } from '@/constants/theme';
+import { Colors, Font, fz, hexA, sz } from '@/constants/theme';
 
 import { Icon } from './icon';
 
@@ -28,7 +28,7 @@ export function ShiftRing({ frac, time, caption, done = false }: { frac: number;
   return (
     <View style={styles.wrap}>
       <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
-        <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="rgba(255,255,255,0.16)" strokeWidth={STROKE} fill="none" />
+        <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={hexA(Colors.white, 0.16)} strokeWidth={STROKE} fill="none" />
         {f > 0 && (
           <Circle
             cx={SIZE / 2}
@@ -66,5 +66,5 @@ export function ShiftRing({ frac, time, caption, done = false }: { frac: number;
 const styles = StyleSheet.create({
   wrap: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   time: { fontFamily: Font.bold, color: Colors.white, fontVariant: ['tabular-nums'] },
-  caption: { fontFamily: Font.medium, fontSize: fz(10), color: 'rgba(255,255,255,0.65)', marginTop: -1 },
+  caption: { fontFamily: Font.medium, fontSize: fz(10), color: hexA(Colors.white, 0.65), marginTop: -1 },
 });

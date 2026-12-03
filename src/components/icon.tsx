@@ -103,6 +103,8 @@ import {
 import { useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
+import { Colors } from '@/constants/theme';
+
 type Motion = 'wiggle' | 'pop' | 'nudgeRight' | 'nudgeLeft' | 'nudgeUp' | 'nudgeDown' | 'bounce' | 'flip' | 'spin' | 'pulse' | 'none';
 
 const I = (C: LucideIcon, motion: Motion = 'pop') => ({ C, motion });
@@ -246,7 +248,7 @@ export interface IconProps {
   loop?: boolean;
 }
 
-export function Icon({ name, size = 24, color = '#121A28', strokeWidth, play, playOnMount, loop }: IconProps) {
+export function Icon({ name, size = 24, color = Colors.ink, strokeWidth, play, playOnMount, loop }: IconProps) {
   const { C, motion } = ICONS[name];
   const [v] = useState(() => new Animated.Value(0));
 

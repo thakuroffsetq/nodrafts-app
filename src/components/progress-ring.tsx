@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { Colors, Font, fz, sz } from '@/constants/theme';
+import { Colors, Font, fz, hexA, sz } from '@/constants/theme';
 import { useCelebration } from '@/state/celebration';
 
 import { useReducedMotion } from './motion';
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.night,
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 0 12px rgba(61,220,132,0.25)',
+    boxShadow: `0 0 12px ${hexA(Colors.glowGreen, 0.25)}`,
   } as object,
   count: { fontFamily: Font.bold, fontSize: fz(14), color: Colors.white },
 });

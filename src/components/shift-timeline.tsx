@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderRadius: sz(14),
     borderWidth: 1,
   },
-  chipDark: { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.16)' },
+  chipDark: { backgroundColor: hexA(Colors.white, 0.12), borderColor: hexA(Colors.white, 0.16) },
   chipDarkNow: { backgroundColor: Colors.white, borderColor: Colors.white },
   chipText: { fontFamily: Font.semibold, fontSize: fz(13), fontVariant: ['tabular-nums'] },
   chipDone: { textDecorationLine: 'line-through' },

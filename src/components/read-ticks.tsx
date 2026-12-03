@@ -4,6 +4,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import type { MessageStatus } from '@/data/types';
 
+import { Colors } from '@/constants/theme';
+
 import { useReducedMotion } from './motion';
 
 // Two separate ticks with a clear gap (WhatsApp-style). The 2nd tick's short arm is
@@ -20,7 +22,7 @@ const TICK_2_LEFT = 7.6; // where the 2nd tick starts (viewBox units)
  * The second tick is revealed left → right when a message becomes delivered.
  * The reveal animates a plain View (not an SVG node) so it works the same on web and native.
  */
-export function ReadTicks({ status, color, readColor = '#7FD3FF', size = 18 }: { status: MessageStatus; color: string; readColor?: string; size?: number }) {
+export function ReadTicks({ status, color, readColor = Colors.readTickOnDark, size = 18 }: { status: MessageStatus; color: string; readColor?: string; size?: number }) {
   const reduced = useReducedMotion();
   const double = status !== 'sent';
   const [draw] = useState(() => new Animated.Value(double ? 1 : 0));

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Font, nf } from '@/constants/theme';
+import { Colors, Font, nf } from '@/constants/theme';
 import type { Hotel } from '@/data/types';
 
 /**
@@ -22,5 +22,5 @@ export function HotelLogo({ hotel, size = 56, round = false }: { hotel: Hotel; s
 
 const styles = StyleSheet.create({
   tile: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  mono: { color: '#fff', fontFamily: Font.semibold, letterSpacing: -0.5 },
+  mono: { color: Colors.white, fontFamily: Font.semibold, letterSpacing: -0.5 },
 });

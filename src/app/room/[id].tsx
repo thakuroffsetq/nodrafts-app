@@ -18,7 +18,7 @@ import { StickyBar, stickyScroll } from '@/components/sticky-bar';
 import { Tag } from '@/components/tag';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, MaxWidth, nf, Radius, shadowSm, Space, sz, type Tint, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, MaxWidth, nf, Radius, shadowSm, Space, sz, type Tint, Type } from '@/constants/theme';
 import type { IssueReport, RoomStatus } from '@/data/types';
 import { useI18n } from '@/i18n';
 import { api } from '@/services/api';
@@ -261,7 +261,7 @@ export default function RoomScreen() {
         {/* Main action, pinned to the thumb zone */}
         {/* Bottom action bar: Problem (secondary, neutral) + the one main action */}
         <LinearGradient
-          colors={['rgba(246,248,251,0)', Colors.bg, Colors.bg]}
+          colors={[hexA(Colors.bg, 0), Colors.bg, Colors.bg]}
           locations={[0, 0.35, 1]}
           style={[styles.footer, { paddingBottom: insets.bottom + Space.lg }]}
           pointerEvents="box-none">
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     borderRadius: sz(13),
     backgroundColor: Colors.night,
   },
-  barTimerText: { fontFamily: Font.semibold, fontSize: fz(13), color: '#FFC56B', fontVariant: ['tabular-nums'] },
+  barTimerText: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.timer, fontVariant: ['tabular-nums'] },
   back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
 
   hero: { borderRadius: Radius.xl, padding: Space.lg, paddingLeft: Space.lg + 4, overflow: 'hidden', backgroundColor: Colors.card },
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   heroLabel: { ...Type.overline, color: Colors.inkFaint },
   number: { fontFamily: Font.bold, fontSize: nf(sz(52)), letterSpacing: -2, lineHeight: nf(sz(60)), color: Colors.ink },
 
-  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: '#FFB547' },
+  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.timerDot },
 
   factBar: {
     flexDirection: 'row',
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     height: sz(40),
     marginTop: Space.md,
     borderRadius: Radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    backgroundColor: hexA(Colors.white, 0.75),
     overflow: 'hidden',
   },
   // parts may shrink (text shrinks, then ellipsizes) so the bar never runs past the card edge
@@ -603,10 +603,10 @@ const styles = StyleSheet.create({
     height: sz(48),
     paddingHorizontal: Space.lg,
     borderRadius: Radius.pill,
-    backgroundColor: '#FFC56B',
+    backgroundColor: Colors.timer,
   },
   undoBtnText: { fontFamily: Font.bold, fontSize: fz(16), color: Colors.night },
-  undoFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,197,107,0.26)' },
+  undoFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: hexA(Colors.timer, 0.26) },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',

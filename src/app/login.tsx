@@ -26,7 +26,7 @@ import { Appear, useShake } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
 import type { IconName } from '@/components/status';
-import { Colors, Font, fz, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { authenticate, BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
 import { haptic } from '@/services/haptics';
@@ -396,7 +396,7 @@ function useWebAutofillStyle() {
     const el = document.createElement('style');
     el.id = 'nd-autofill';
     el.textContent =
-      'input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#121A28!important;caret-color:#2559C7;transition:background-color 99999s}';
+      'input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px ${Colors.white} inset!important;-webkit-text-fill-color:${Colors.ink}!important;caret-color:${Colors.brand};transition:background-color 99999s}';
     document.head.appendChild(el);
   }, []);
 }
@@ -459,11 +459,11 @@ const styles = StyleSheet.create({
   },
   fieldFocused: {
     borderColor: Colors.plum,
-    boxShadow: '0 0 0 4px rgba(37,89,199,0.10)',
+    boxShadow: `0 0 0 4px ${hexA(Colors.brand, 0.1)}`,
   } as object,
   fieldInvalid: {
     borderColor: Colors.rose.fg,
-    boxShadow: '0 0 0 4px rgba(194,52,82,0.10)',
+    boxShadow: `0 0 0 4px ${hexA(Colors.rose.fg, 0.1)}`,
   } as object,
   input: {
     flex: 1,

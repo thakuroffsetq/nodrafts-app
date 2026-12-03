@@ -16,7 +16,7 @@ import { STICKY_FADE, StickyHeader } from '@/components/sticky-header';
 import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { usePlay } from '@/components/use-play';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, MaxWidth, Radius, shadow, shadowSm, Space, sz, Type } from '@/constants/theme';
 import type { ChatThread, Person } from '@/data/types';
 import { localeTag, useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
@@ -270,7 +270,7 @@ function Row({ thread, person, last, onPress }: { thread: ChatThread; person?: P
           </Text>
         </View>
         <View style={styles.rowTop}>
-          {thread.lastMine && thread.lastStatus && <ReadTicks status={thread.lastStatus} color={Colors.inkFaint} readColor="#2F8CEB" size={sz(17)} />}
+          {thread.lastMine && thread.lastStatus && <ReadTicks status={thread.lastStatus} color={Colors.inkFaint} readColor={Colors.readTick} size={sz(17)} />}
           <Text style={[styles.preview, unread && { color: Colors.ink }]} numberOfLines={1}>
             {thread.lastMine ? (
               <Text style={styles.from}>{t('chat.you')}: </Text>
@@ -372,11 +372,11 @@ const styles = StyleSheet.create({
     height: sz(20),
     borderRadius: sz(10),
     paddingHorizontal: sz(6),
-    backgroundColor: 'rgba(18,26,40,0.07)',
+    backgroundColor: hexA(Colors.ink, 0.07),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipCountOn: { backgroundColor: 'rgba(255,255,255,0.22)' },
+  chipCountOn: { backgroundColor: hexA(Colors.white, 0.22) },
   chipCountHot: { backgroundColor: Colors.plum },
   chipCountText: { fontFamily: Font.medium, fontSize: fz(11), color: Colors.inkSoft },
 

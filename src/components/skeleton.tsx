@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, Radius, shadow, Space, sz } from '@/constants/theme';
+import { Colors, hexA, Radius, shadow, Space, sz } from '@/constants/theme';
 
 import { useReducedMotion } from './motion';
 
@@ -25,7 +25,7 @@ export function Shimmer({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={reduced ? null : t}>{children}</Ctx.Provider>;
 }
 
-const BASE = '#E6ECF4';
+const BASE = Colors.track;
 
 /** One grey placeholder block. */
 export function Bone({ w = '100%', h = 14, r = 8, style }: { w?: DimensionValue; h?: number; r?: number; style?: StyleProp<ViewStyle> }) {
@@ -36,7 +36,7 @@ export function Bone({ w = '100%', h = 14, r = 8, style }: { w?: DimensionValue;
         <Animated.View
           style={[StyleSheet.absoluteFill, { width: sz(180), transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [-200, 520] }) }] }]}>
           <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']}
+            colors={[hexA(Colors.white, 0), hexA(Colors.white, 0.7), hexA(Colors.white, 0)]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
             style={StyleSheet.absoluteFill}

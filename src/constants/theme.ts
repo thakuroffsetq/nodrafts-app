@@ -44,7 +44,28 @@ export const Colors = {
   violet: { fg: '#4B576B', bg: '#F1F3F6', border: '#DFE3E9', wash: '#E7EAF1' }, // neutral now
 
   glowGreen: '#3DDC84',
+
+  // neutral fills & lines
+  track: '#E6ECF4', // segmented-control track, skeleton base
+  trackSoft: '#E9EEF5', // empty progress bars, toggle (off)
+  line: '#DDE4EE', // toggle border (off)
+  lineStrong: '#C5CDD9', // checkbox border
+  grip: '#D5DDE8', // toggle grip lines
+
+  // navy used for shadows and dimmed backdrops (use with hexA for the opacity)
+  shade: '#0B1F3A',
+
+  // one-off accents
+  online: '#2BC46B', // presence dot on avatars
+  readTick: '#2F8CEB', // "read" ticks on light backgrounds
+  readTickOnDark: '#7FD3FF', // "read" ticks inside your own (coloured) bubble
+  timer: '#FFC56B', // live cleaning timer / undo bar on dark
+  timerDot: '#FFB547',
+  progressFill: '#2EBE6E', // Rooms progress bar fill
 } as const;
+
+/** Muted, low-saturation tones that tell people apart (avatars, chat sender names) without loud colour. */
+export const MutedPalette = ['#5B6B82', '#61756A', '#7A6B5E', '#6B6584', '#5D7680', '#7A6571'] as const;
 
 export type Tint = { fg: string; bg: string; border: string; wash: string };
 

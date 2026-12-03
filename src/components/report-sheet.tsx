@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Colors, Font, fz, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, Radius, shadowSm, Space, sz, Type } from '@/constants/theme';
 import type { IssueKind, IssueReport, Severity } from '@/data/types';
 import { useI18n } from '@/i18n';
 import { haptic } from '@/services/haptics';
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     width: sz(22),
     height: sz(22),
     borderRadius: sz(11),
-    backgroundColor: 'rgba(11,31,58,0.7)',
+    backgroundColor: hexA(Colors.shade, 0.7),
     alignItems: 'center',
     justifyContent: 'center',
   },
