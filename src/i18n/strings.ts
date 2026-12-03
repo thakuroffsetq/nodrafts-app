@@ -228,6 +228,9 @@ const en = {
   // profile
   'profile.title': 'Me',
   'profile.language': 'Language',
+  'profile.colours': 'Colours',
+  'theme.plum': 'Plum',
+  'theme.navy': 'Navy',
   'profile.hotel': 'My hotel',
   'profile.unlockWith': 'Unlock with {method}',
   'profile.quickLogin': 'Quick login',
@@ -472,6 +475,9 @@ const es: Record<StringKey, string> = {
 
   'profile.title': 'Yo',
   'profile.language': 'Idioma',
+  'profile.colours': 'Colores',
+  'theme.plum': 'Ciruela',
+  'theme.navy': 'Azul marino',
   'profile.hotel': 'Mi hotel',
   'profile.unlockWith': 'Abrir con {method}',
   'profile.quickLogin': 'Entrada rápida',

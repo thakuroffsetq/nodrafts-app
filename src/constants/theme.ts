@@ -1,7 +1,13 @@
 /**
- * noDrafts design tokens — v2 "soft premium".
- * Calm light canvas, white cards, plum as the accent (#2559C7, from the production app),
- * soft tinted status pills, glow on the one primary action.
+ * noDrafts design tokens.
+ * Neutral canvas, white cards, ONE accent colour, shaded pastels only for room status.
+ *
+ * Two colour themes for the team to compare (2026-12-03):
+ *   plum — the original noDrafts plum (#441949) as the accent, like the old app (default)
+ *   navy — deep navy accent
+ * Styles are built once when the app loads, so the theme is picked at start-up:
+ * on the web from `?theme=plum|navy` or the saved choice (Me → Colours reloads the page);
+ * native builds always use the default.
  */
 import { Platform } from 'react-native';
 
@@ -9,19 +15,90 @@ import { fz, sz, tap } from './scale';
 
 export { COMPACT, SCALE, fz, nf, sz, tap } from './scale';
 
+export type ThemeName = 'plum' | 'navy';
+export const THEMES: ThemeName[] = ['plum', 'navy'];
+const DEFAULT_THEME: ThemeName = 'plum';
+const THEME_KEY = 'nd.theme';
+const isTheme = (v: unknown): v is ThemeName => v === 'plum' || v === 'navy';
+
+function pickTheme(): ThemeName {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return DEFAULT_THEME;
+  try {
+    const q = new URLSearchParams(window.location.search).get('theme');
+    if (isTheme(q)) {
+      window.localStorage.setItem(THEME_KEY, q);
+      return q;
+    }
+    const saved = window.localStorage.getItem(THEME_KEY);
+    if (isTheme(saved)) return saved;
+  } catch {
+    // private mode / blocked storage — fall back to the default
+  }
+  return DEFAULT_THEME;
+}
+
+/** The colour theme this session is running in. */
+export const THEME: ThemeName = pickTheme();
+/** Whether the theme can be switched here (web only — see the note above). */
+export const CAN_SWITCH_THEME = Platform.OS === 'web';
+
+/** Save a theme and reload so every screen is rebuilt in it (web). */
+export function setTheme(name: ThemeName) {
+  if (!CAN_SWITCH_THEME || name === THEME) return;
+  try {
+    window.localStorage.setItem(THEME_KEY, name);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('theme');
+    window.location.replace(url.toString());
+  } catch {
+    // ignore
+  }
+}
+
+/** Accent + canvas per theme; everything else (status pastels, neutrals) is shared. */
+const ACCENTS = {
+  plum: {
+    brand: '#441949',
+    plum: '#441949',
+    plumDeep: '#2A0D2E',
+    plumBright: '#6A2C72',
+    plumSoft: '#F3ECF4',
+    plumLine: '#E4D5E6',
+    bg: '#F6F5F7',
+    track: '#ECE9EE',
+    trackSoft: '#EFEDF1',
+    toClean: { fg: '#5A2A62', bg: '#F5EEF6', border: '#DCC8E0', wash: '#EADDEE' }, // soft plum
+    checked: { fg: '#2C4E8C', bg: '#E9F0FA', border: '#C3D3EC', wash: '#D7E2F3' }, // soft blue
+  },
+  navy: {
+    brand: '#2559C7',
+    plum: '#2C4E8C',
+    plumDeep: '#1F3868',
+    plumBright: '#4A6FB0',
+    plumSoft: '#E9F0FA',
+    plumLine: '#C3D3EC',
+    bg: '#F6F8FB',
+    track: '#E6ECF4',
+    trackSoft: '#E9EEF5',
+    toClean: { fg: '#2C4E8C', bg: '#E9F0FA', border: '#C3D3EC', wash: '#D7E2F3' }, // soft blue
+    checked: { fg: '#4F3F8F', bg: '#EEEAF8', border: '#D3CAEC', wash: '#DDD6F0' }, // lavender
+  },
+} as const;
+const A = ACCENTS[THEME];
+
 export const Colors = {
-  // brand: noDrafts blue (product page brand-600)
-  brand: '#2559C7',
-  // accent = noDrafts blue: selected chips/tabs, badges, links, own chat bubbles, toggles.
-  // Token names kept as `plum*` so call sites don't change.
-  plum: '#2559C7',
-  plumDeep: '#1E3D82',
-  plumBright: '#3A72DC',
-  plumSoft: '#EAF1FC',
-  plumLine: '#D3E2F8',
+  // brand (per theme): logo + splash — plum in the plum theme, noDrafts blue in navy
+  brand: A.brand,
+  // accent (per theme, see ACCENTS): main buttons, selected chips/tabs, badges, links,
+  // own chat bubbles, toggles. Token names stay `plum*` so call sites don't change.
+  plum: A.plum,
+  plumDeep: A.plumDeep,
+  plumBright: A.plumBright,
+  plumSoft: A.plumSoft,
+  plumLine: A.plumLine,
 
   // canvas
-  bg: '#F6F8FB',
+  bg: A.bg,
   card: '#FFFFFF',
   cardAlt: '#F9FAFC',
   ink: '#121A28',
@@ -35,10 +112,16 @@ export const Colors = {
   nightTrack: '#222B3B',
 
   // semantic tints: fg / bg / border
-  // `wash`: the soft pastel a whole card takes for that status (The Last Time-style: one hue per card)
-  rose: { fg: '#C23452', bg: '#FDF0F2', border: '#F6D5DB', wash: '#FCE6DF' },
-  amber: { fg: '#A8620F', bg: '#FFF8EA', border: '#F5E1B5', wash: '#FFF0CC' },
-  green: { fg: '#1B7F4D', bg: '#EDF9F2', border: '#C4E8D3', wash: '#DBF2E6' },
+  // `wash`: the shaded pastel a whole card takes for that status (one hue per card; light but not washed out)
+  rose: { fg: '#C23452', bg: '#FDF0F2', border: '#F6D5DB', wash: '#FCE6DF' }, // alerts only ("Do first", problems)
+  amber: { fg: '#7A4E05', bg: '#FBF0D9', border: '#EBD49E', wash: '#F6DFA8' }, // honey — cleaning in progress
+  green: { fg: '#2B6544', bg: '#E6F2EA', border: '#BFD9C7', wash: '#CFE6D6' }, // sage — ready / done
+  sky: { fg: '#2C4E8C', bg: '#E9F0FA', border: '#C3D3EC', wash: '#D7E2F3' }, // soft blue — to clean
+  lavender: { fg: '#4F3F8F', bg: '#EEEAF8', border: '#D3CAEC', wash: '#DDD6F0' }, // checked by a manager
+  stone: { fg: '#5E5246', bg: '#F2EEE9', border: '#DDD4C9', wash: '#E4DED6' }, // do not disturb
+  // status tints that differ per theme (so they never clash with the accent)
+  toClean: A.toClean as Tint,
+  checked: A.checked as Tint,
   blue: { fg: '#4B576B', bg: '#F1F3F6', border: '#DFE3E9', wash: '#E3EBF7' }, // neutral now: blue was 'all over the place'
   slate: { fg: '#4B576B', bg: '#F1F4F8', border: '#DFE4EC', wash: '#E7EAF1' },
   violet: { fg: '#4B576B', bg: '#F1F3F6', border: '#DFE3E9', wash: '#E7EAF1' }, // neutral now
@@ -46,8 +129,8 @@ export const Colors = {
   glowGreen: '#3DDC84',
 
   // neutral fills & lines
-  track: '#E6ECF4', // segmented-control track, skeleton base
-  trackSoft: '#E9EEF5', // empty progress bars, toggle (off)
+  track: A.track, // segmented-control track, skeleton base
+  trackSoft: A.trackSoft, // empty progress bars, toggle (off)
   line: '#DDE4EE', // toggle border (off)
   lineStrong: '#C5CDD9', // checkbox border
   grip: '#D5DDE8', // toggle grip lines

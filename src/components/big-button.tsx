@@ -12,7 +12,7 @@ type Variant = 'primary' | 'success' | 'danger' | 'secondary' | 'ghost';
 
 /** solid fill per variant (no gradient, no glow): brand blue to act, green to finish, red for danger */
 const FILLED: Record<'primary' | 'success' | 'danger', string> = {
-  primary: Colors.brand,
+  primary: Colors.plum,
   success: Colors.green.fg,
   danger: Colors.rose.fg,
 };

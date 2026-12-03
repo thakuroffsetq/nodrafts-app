@@ -9,12 +9,12 @@ export type { IconName };
 
 /** Each status = soft tint + line icon + word + 3D object. Readable without text or colour. */
 export const STATUS: Record<RoomStatus, { tint: Tint; icon: IconName; label: StringKey; illo: IlloName; short?: StringKey }> = {
-  dirty: { tint: Colors.rose, icon: 'broom', label: 'status.dirty', illo: 'broom' },
+  dirty: { tint: Colors.toClean, icon: 'broom', label: 'status.dirty', illo: 'broom' },
   in_progress: { tint: Colors.amber, icon: 'timer-sand', label: 'status.in_progress', illo: 'stopwatch' },
   clean: { tint: Colors.green, icon: 'check-circle-outline', label: 'status.clean', illo: 'sparkles' },
-  inspected: { tint: Colors.blue, icon: 'check-decagram-outline', label: 'status.inspected', illo: 'sparkles' },
+  inspected: { tint: Colors.checked, icon: 'check-decagram-outline', label: 'status.inspected', illo: 'sparkles' },
   // `short`: the word on half-width room cards, so every card pill can stay the same size
-  dnd: { tint: Colors.slate, icon: 'hand-back-left-outline', label: 'status.dnd', illo: 'door-hanger', short: 'status.dndShort' },
+  dnd: { tint: Colors.stone, icon: 'hand-back-left-outline', label: 'status.dnd', illo: 'door-hanger', short: 'status.dndShort' },
 };
 
 export const CLEAN_TYPE: Record<CleanType, { icon: IconName; label: StringKey; illo: IlloName }> = {

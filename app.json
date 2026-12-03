@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "nodrafts",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#2559C7",
+    "backgroundColor": "#441949",
     "ios": {
       "icon": "./assets/images/icon.png",
       "supportsTablet": false,
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#2559C7",
+        "backgroundColor": "#441949",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -29,14 +29,14 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "themeColor": "#2559C7"
+      "themeColor": "#441949"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#2559C7",
+          "backgroundColor": "#441949",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }

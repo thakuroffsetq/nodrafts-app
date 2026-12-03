@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, FlatList, RefreshControl, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,12 +8,10 @@ import { HotelSwitchSheet } from '@/components/hotel-switch-sheet';
 import { Icon } from '@/components/icon';
 import { Appear } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
-import { ProgressPill } from '@/components/progress-pill';
 import { RoomCard } from '@/components/room-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { stickyScroll } from '@/components/sticky-bar';
 import { Frosted } from '@/components/frosted';
-import { ProgressRing } from '@/components/progress-ring';
 import { Segmented } from '@/components/segmented';
 import { Bone, RoomsSkeleton, Shimmer } from '@/components/skeleton';
 import { isDone } from '@/components/status';
@@ -26,7 +24,6 @@ import { localeTag, useI18n } from '@/i18n';
 import { haptic } from '@/services/haptics';
 import type { StringKey } from '@/i18n/strings';
 import { useApp } from '@/state/app-context';
-import { useCelebration } from '@/state/celebration';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
 
 type Filter = 'todo' | 'done' | 'all';
@@ -53,19 +50,9 @@ export default function RoomsScreen() {
   const [scrollY] = useState(() => new Animated.Value(0));
   const [hotelTaps, hotelTap] = usePlay();
 
-  const { heldDone, release } = useCelebration();
-  // A room was just finished: the room screen held the old count. Once Rooms is back in view,
-  // let it go so the bar slides to the new count — the only "done" feedback, on purpose.
-  useFocusEffect(
-    useCallback(() => {
-      if (heldDone === null) return;
-      const id = setTimeout(release, 320);
-      return () => clearTimeout(id);
-    }, [heldDone, release])
-  );
-  const done = heldDone ?? rooms.filter((r) => isDone(r.status)).length;
+  // No progress bar (2026-12-03): the filter counts — To do · Ready · All — already say how far along the day is.
+  const done = rooms.filter((r) => isDone(r.status)).length;
   const todo = rooms.length - done;
-  const allDone = rooms.length > 0 && todo === 0;
 
   // ── Compact bar ──────────────────────────────────────────────────────────
   // The full header scrolls away with the cards like normal content. Once the filters have
@@ -98,15 +85,6 @@ export default function RoomsScreen() {
       useNativeDriver: true,
     }).start();
   }, [compact, show]);
-  // The last room just got done: glide back up so the pill's morph into the "All done" card is seen.
-  // Only for a real transition — not when the app simply opens on a day that's already finished.
-  const prevAllDone = useRef<boolean | null>(null);
-  useEffect(() => {
-    if (!roomsReady) return;
-    const prev = prevAllDone.current;
-    prevAllDone.current = allDone;
-    if (prev === false && allDone && compactRef.current) listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  }, [allDone, roomsReady]);
 
   // switching filters from the slim bar: keep the bar, show the new list from its first card
   const pickFromBar = (v: Filter) => {
@@ -168,22 +146,12 @@ export default function RoomsScreen() {
       <View style={[styles.body, { marginTop: Space.md }]}>
         {roomsReady ? (
           <>
-            <ProgressPill
-              done={done}
-              total={rooms.length}
-              rightLabel={allDone ? t('rooms.done') : t('rooms.left', { n: todo })}
-              doneTitle={t('rooms.allDonePill')}
-              doneSub={t('rooms.progress', { done, total: rooms.length })}
-            />
-            <View style={{ marginTop: Space.md }}>
-              <Segmented<Filter> value={filter} onChange={setFilter} items={filterItems} />
-            </View>
+            <Segmented<Filter> value={filter} onChange={setFilter} items={filterItems} />
           </>
         ) : (
-          // loading: placeholder pill + filters
+          // loading: placeholder filters
           <Shimmer>
-            <Bone h={sz(44)} r={sz(22)} />
-            <Bone h={sz(54)} r={sz(27)} style={{ marginTop: Space.md }} />
+            <Bone h={sz(54)} r={sz(27)} />
           </Shimmer>
         )}
       </View>
@@ -249,11 +217,10 @@ export default function RoomsScreen() {
         {/* soft blur behind the floating tab bar */}
         <TabBarBackdrop />
         {insets.top > 0 && <Frosted fade="bottom" fadePx={8} opacity={statusBg} style={[styles.overlay, { height: insets.top + 8 }]} />}
-        {/* Slim pinned bar: progress ring + compact filters, glides in once the big header is gone */}
+        {/* Slim pinned bar: compact filters, glides in once the big header is gone */}
         <View style={[styles.overlay, { height: barH + BAR_FADE }]} pointerEvents={compact ? 'box-none' : 'none'}>
           <Frosted fade="bottom" fadePx={BAR_FADE + 8} opacity={show} style={StyleSheet.absoluteFill} />
           <Animated.View style={[styles.body, styles.barRow, { marginTop: barTop, opacity: show, transform: [{ translateY: rowY }, { scale: rowScale }] }]}>
-            <ProgressRing done={done} total={rooms.length} target={compact} />
             <View style={{ flex: 1 }}>
               <Segmented<Filter> compact value={filter} onChange={pickFromBar} items={filterItems} />
             </View>

@@ -11,7 +11,6 @@ import { setBrowserChrome } from '@/services/browser-chrome';
 import { Colors } from '@/constants/theme';
 import { I18nProvider, useI18n } from '@/i18n';
 import { AppProvider, useApp } from '@/state/app-context';
-import { CelebrationProvider } from '@/state/celebration';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -84,9 +83,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
         <AppProvider>
-          <CelebrationProvider>
-            <RootStack />
-          </CelebrationProvider>
+          <RootStack />
         </AppProvider>
       </I18nProvider>
     </SafeAreaProvider>

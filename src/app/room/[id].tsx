@@ -24,7 +24,6 @@ import { useI18n } from '@/i18n';
 import { api } from '@/services/api';
 import { haptic } from '@/services/haptics';
 import { useApp } from '@/state/app-context';
-import { useCelebration } from '@/state/celebration';
 import { useFitScroll } from '@/hooks/use-fit-scroll';
 
 /**
@@ -39,7 +38,6 @@ export default function RoomScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useI18n();
   const { rooms, setRoomStatus, setRoomChecks } = useApp();
-  const celebration = useCelebration();
   const insets = useSafeAreaInsets();
   const room = rooms.find((r) => r.id === id);
 
@@ -72,9 +70,7 @@ export default function RoomScreen() {
     try {
       await setRoomStatus(room.id, next);
       if (next === 'clean') {
-        // Straight back to Rooms, no celebration. The progress bar holds the old count until
-        // Rooms is in view, then slides to the new one — that slide is the confirmation.
-        celebration.hold(rooms.filter((r) => r.id !== room.id && isDone(r.status)).length);
+        // Straight back to Rooms, no celebration: the filter counts update there.
         router.back();
       }
     } finally {

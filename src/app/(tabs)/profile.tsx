@@ -9,6 +9,7 @@ import { HotelSwitchSheet } from '@/components/hotel-switch-sheet';
 import { HotelLogo } from '@/components/hotel-logo';
 import { Icon } from '@/components/icon';
 import { LanguageSwitch } from '@/components/language-switch';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { Logo } from '@/components/logo';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
@@ -19,7 +20,7 @@ import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
 import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
+import { CAN_SWITCH_THEME, Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { APK_MB, canOfferApk, downloadApk } from '@/services/app-download';
 import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
@@ -86,6 +87,14 @@ export default function ProfileScreen() {
                 <SectionLabel>{t('profile.language')}</SectionLabel>
                 <LanguageSwitch tall />
               </View>
+
+              {/* design review: switch the colour theme (web only) */}
+              {CAN_SWITCH_THEME && (
+                <View>
+                  <SectionLabel>{t('profile.colours')}</SectionLabel>
+                  <ThemeSwitch />
+                </View>
+              )}
 
               {hotel && (
                 <View>
