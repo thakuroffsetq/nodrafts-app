@@ -13,7 +13,7 @@ import { Appear } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
 import { ReportSheet } from '@/components/report-sheet';
 import { Sheet } from '@/components/sheet';
-import { BED, CHECKLIST, CLEAN_TYPE, STATUS, allChecked, isDone, noneChecked, type IconName } from '@/components/status';
+import { BED, CHECKLIST, STATUS, allChecked, isDone, noneChecked, type IconName } from '@/components/status';
 import { StickyBar, stickyScroll } from '@/components/sticky-bar';
 import { Tag } from '@/components/tag';
 import { usePlay } from '@/components/use-play';
@@ -63,7 +63,6 @@ export default function RoomScreen() {
   }
 
   const s = STATUS[room.status];
-  const ct = CLEAN_TYPE[room.cleanType];
 
   const change = async (next: RoomStatus) => {
     setBusy(true);
@@ -167,7 +166,6 @@ export default function RoomScreen() {
                         accessibilityLabel={t('common.back')}>
                         <Icon name="arrow-left" size={sz(22)} color={Colors.ink} play={backTaps} />
                       </PressableScale>
-                      <Text style={[styles.heroLabel, { marginLeft: Space.xs }]}>{t('room.title', { n: '' }).trim().toUpperCase()}</Text>
                       {room.rush && (
                         <View style={styles.rush}>
                           <Icon name="fire" size={sz(15)} color={Colors.rose.fg} />
@@ -198,7 +196,6 @@ export default function RoomScreen() {
                 {/* facts: one split pill across the card — each part keeps its colour, blending into the next */}
                 <FactBar
                   facts={[
-                    { icon: ct.icon, label: t(ct.label), tint: Colors.violet },
                     { icon: BED[room.bed].icon, label: t(BED[room.bed].label), tint: Colors.blue },
                     { icon: 'stairs', label: t('room.floor', { n: room.floor }), tint: Colors.slate },
                   ]}
@@ -492,7 +489,6 @@ const styles = StyleSheet.create({
   stopText: { color: Colors.rose.fg, fontFamily: Font.bold, fontSize: fz(13) },
   problemWide: { flex: 1, flexDirection: 'row', gap: Space.sm },
   problemText: { fontFamily: Font.semibold, fontSize: fz(11), lineHeight: fz(13), color: Colors.inkSoft, textAlign: 'center', paddingHorizontal: 2 },
-  heroLabel: { ...Type.overline, color: Colors.inkFaint },
   number: { fontFamily: Font.bold, fontSize: nf(sz(52)), letterSpacing: -2, lineHeight: nf(sz(60)), color: Colors.ink },
 
   timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.timerDot },

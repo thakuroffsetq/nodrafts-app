@@ -8,13 +8,15 @@ import { Platform } from 'react-native';
  */
 export function setBrowserChrome(color: string) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-  let meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) {
-    meta = document.createElement('meta');
+  // update every theme-color tag (the launch splash in public/index.html adds one too), so none goes stale
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  if (metas.length === 0) {
+    const meta = document.createElement('meta');
     meta.setAttribute('name', 'theme-color');
+    meta.setAttribute('content', color);
     document.head.appendChild(meta);
   }
-  meta.setAttribute('content', color);
+  metas.forEach((m) => m.setAttribute('content', color));
   document.documentElement.style.backgroundColor = color;
   document.body.style.backgroundColor = color;
 }

@@ -12,10 +12,13 @@ import { PressableScale } from './pressable-scale';
 import { CHECKLIST } from './status';
 
 /**
- * The 5-task cleaning checklist. Tasks start unticked when cleaning starts; the
- * housekeeper taps each one as she finishes it (ticked = struck through), and the
- * bar fills. Done is always allowed — unticked tasks get a confirm step.
- * `locked` = room not started yet: tasks are shown but can't be changed.
+ * The 5-task cleaning checklist, focused on what's LEFT:
+ *  - a plain headline ("1 task left") + "4 of 5", and one progress segment per task;
+ *  - tasks still to do are big outlined rows; finished ones fold into "Completed · n" (tap to open,
+ *    and a task can be unticked there).
+ * `locked` = room not started: all tasks shown, faded, not tappable.
+ * `readOnly` = room finished: "All tasks done", the list folded.
+ * Done is always allowed — unticked tasks get a confirm step on the room screen.
  */
 export function ChecklistCard({
   checks,
@@ -33,64 +36,107 @@ export function ChecklistCard({
   onToggle: (i: number) => void;
 }) {
   const { t } = useI18n();
-  const done = locked ? 0 : checks.filter(Boolean).length;
   const total = CHECKLIST.length;
-  const allDone = done === total;
-  const reduced = useReducedMotion();
-  const [bar] = useState(() => new Animated.Value(done / total));
+  const isOn = (i: number) => !locked && !!checks[i];
+  const done = CHECKLIST.filter((_, i) => isOn(i)).length;
+  const left = total - done;
+  const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (reduced) bar.setValue(done / total);
-    else
-      Animated.timing(bar, {
-        toValue: done / total,
-        duration: 380,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }).start();
-  }, [done, total, bar, reduced]);
+  const todo = CHECKLIST.map((task, i) => ({ task, i })).filter(({ i }) => !isOn(i));
+  const finished = CHECKLIST.map((task, i) => ({ task, i })).filter(({ i }) => isOn(i));
+
+  const headline = locked ? t('check.tasks', { n: total }) : left === 0 ? t('check.allDone') : left === 1 ? t('check.leftOne') : t('check.left', { n: left });
 
   return (
     <View style={[styles.card, shadowSm]}>
       <View style={styles.head}>
-        <Text style={styles.title}>{t('check.title')}</Text>
-        <View style={[styles.countPill, allDone && styles.countPillDone]}>
-          {allDone && <Icon name="check" size={sz(13)} color={Colors.green.fg} strokeWidth={3} playOnMount />}
-          <Text style={[styles.count, allDone && { color: Colors.green.fg }]}>
-            {done}/{total}
-          </Text>
-        </View>
+        <Text style={styles.title}>{headline}</Text>
+        <Text style={[styles.count, left === 0 && !locked && { color: Colors.green.fg }]}>{t('check.of', { done, total })}</Text>
       </View>
-      <View style={styles.track}>
-        <Animated.View
-          style={[
-            styles.fill,
-            { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
-            allDone && { backgroundColor: Colors.green.fg },
-          ]}
-        />
-      </View>
-      {!readOnly && <Text style={styles.hint}>{locked ? t('check.locked') : t('check.hint')}</Text>}
 
-      <View style={styles.list}>
+      {/* one segment per task, in checklist order */}
+      <View style={styles.segments}>
         {CHECKLIST.map((task, i) => (
-          <Row
-            key={task.key}
-            label={t(task.label)}
-            illo={task.illo}
-            on={!locked && !!checks[i]}
-            disabled={locked || readOnly}
-            dim={locked}
-            dense={dense}
-            onPress={() => onToggle(i)}
-          />
+          <Segment key={task.key} on={isOn(i)} />
         ))}
       </View>
+      {locked && <Text style={styles.hint}>{t('check.locked')}</Text>}
+
+      {/* what's left: big, easy to hit */}
+      {todo.length > 0 && (
+        <View style={styles.todoList}>
+          {todo.map(({ task, i }) => (
+            <TaskRow
+              key={task.key}
+              big
+              label={t(task.label)}
+              illo={task.illo}
+              on={false}
+              disabled={locked || readOnly}
+              dim={locked}
+              dense={dense}
+              onPress={() => onToggle(i)}
+            />
+          ))}
+        </View>
+      )}
+
+      {/* finished: folded away */}
+      {finished.length > 0 && (
+        <>
+          <PressableScale
+            feedback={false}
+            onPress={() => {
+              haptic.select();
+              setOpen((o) => !o);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            style={styles.foldRow}>
+            <Text style={styles.foldText}>{t('check.completed', { n: finished.length })}</Text>
+            <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+              <Icon name="chevron-down" size={sz(18)} color={Colors.inkSoft} />
+            </View>
+          </PressableScale>
+          {open && (
+            <View>
+              {finished.map(({ task, i }) => (
+                <TaskRow
+                  key={task.key}
+                  label={t(task.label)}
+                  illo={task.illo}
+                  on
+                  disabled={readOnly}
+                  dim={false}
+                  dense={dense}
+                  onPress={() => onToggle(i)}
+                />
+              ))}
+            </View>
+          )}
+        </>
+      )}
     </View>
   );
 }
 
-function Row({
+/** One progress segment; fills green when its task is ticked. */
+function Segment({ on }: { on: boolean }) {
+  const reduced = useReducedMotion();
+  const [v] = useState(() => new Animated.Value(on ? 1 : 0));
+  useEffect(() => {
+    if (reduced) v.setValue(on ? 1 : 0);
+    else Animated.timing(v, { toValue: on ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [on, v, reduced]);
+  return (
+    <View style={styles.segment}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.segmentOn, { opacity: v }]} />
+    </View>
+  );
+}
+
+function TaskRow({
+  big = false,
   label,
   illo,
   on,
@@ -99,29 +145,17 @@ function Row({
   dense,
   onPress,
 }: {
+  /** a task still to do: outlined card row */
+  big?: boolean;
   label: string;
   illo: IlloName;
   on: boolean;
   disabled: boolean;
-  /** faded look for 'not started yet' (finished rooms stay full strength) */
+  /** faded look for 'not started yet' */
   dim: boolean;
   dense: boolean;
   onPress: () => void;
 }) {
-  const reduced = useReducedMotion();
-  const [v] = useState(() => new Animated.Value(on ? 1 : 0));
-  const [textW, setTextW] = useState(0);
-
-  useEffect(() => {
-    if (reduced) {
-      v.setValue(on ? 1 : 0);
-      return;
-    }
-    const a = Animated.timing(v, { toValue: on ? 1 : 0, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true });
-    a.start();
-    return () => a.stop();
-  }, [on, v, reduced]);
-
   return (
     <PressableScale
       feedback={false}
@@ -135,101 +169,51 @@ function Row({
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on, disabled }}
       accessibilityLabel={label}
-      style={[styles.row, dense && styles.rowDense, dim && { opacity: 0.5 }]}>
-      {/* Every object sits in the same tile, so different images carry equal weight */}
-      <View style={[styles.tile, dense && styles.tileDense]}>
-        <Animated.View style={[StyleSheet.absoluteFill, styles.tileOn, { opacity: v }]} />
-        <Animated.View
-          style={{
-            opacity: v.interpolate({ inputRange: [0, 1], outputRange: [dim ? 1 : 0.55, 1] }),
-            transform: [{ scale: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.92, 1.1, 1] }) }],
-          }}>
-          <Illo name={illo} size={dense ? sz(36) : sz(40)} tint={Colors.slate} bare />
-        </Animated.View>
+      style={[big ? styles.bigRow : styles.row, big && dense && styles.bigRowDense, dim && { opacity: 0.5 }]}>
+      <View style={[styles.tile, big && !dim && styles.tileBig]}>
+        <Illo name={illo} size={big ? sz(38) : sz(32)} tint={big && !dim ? Colors.green : Colors.slate} bare />
       </View>
-
-      {/* Label with an animated strike-through that sweeps left → right */}
-      <View style={styles.labelBox}>
-        <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }} onLayout={(e) => setTextW(e.nativeEvent.layout.width)}>
-          <Text style={[styles.label, { color: on ? Colors.inkFaint : Colors.ink }]} numberOfLines={1}>
-            {label}
-          </Text>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.strike,
-              {
-                width: textW,
-                transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-textW / 2, 0] }) }, { scaleX: v }],
-              },
-            ]}
-          />
-        </View>
-      </View>
-
-      {/* Rounded-square checkbox: fill grows from the centre, ✓ pops in */}
-      <View style={styles.box}>
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.boxFill,
-            { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] },
-          ]}
-        />
-        <Animated.View style={{ opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0.3, 1.25, 1] }) }] }}>
-          <Icon name="check" size={sz(17)} color={Colors.white} strokeWidth={3.2} />
-        </Animated.View>
+      <Text style={[styles.label, big ? styles.labelBig : { color: Colors.inkSoft }]} numberOfLines={1}>
+        {label}
+      </Text>
+      {/* round checkbox: outlined while to do, filled green with ✓ once done */}
+      <View style={[styles.circle, big && !dim && styles.circleBig, on && styles.circleOn]}>
+        {on && <Icon name="check" size={sz(14)} color={Colors.white} strokeWidth={3.2} />}
       </View>
     </PressableScale>
   );
 }
 
-const TILE = sz(44);
-
 const styles = StyleSheet.create({
   card: { backgroundColor: Colors.card, borderRadius: Radius.lg, paddingHorizontal: Space.lg, paddingTop: Space.lg, paddingBottom: Space.sm },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  title: { ...Type.bodyStrong, color: Colors.ink, flex: 1 },
-  countPill: {
+  head: { flexDirection: 'row', alignItems: 'baseline', gap: Space.sm },
+  title: { ...Type.headline, color: Colors.ink, flex: 1 },
+  count: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.inkSoft, fontVariant: ['tabular-nums'] },
+  segments: { flexDirection: 'row', gap: sz(5), marginTop: Space.md },
+  segment: { flex: 1, height: 6, borderRadius: 3, backgroundColor: Colors.trackSoft, overflow: 'hidden' },
+  segmentOn: { backgroundColor: Colors.green.fg, borderRadius: 3 },
+  hint: { ...Type.caption, color: Colors.inkFaint, marginTop: Space.sm },
+  todoList: { gap: Space.sm, marginTop: Space.md },
+  bigRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    height: sz(24),
-    paddingHorizontal: sz(9),
-    borderRadius: sz(12),
-    backgroundColor: Colors.cardAlt,
+    gap: Space.md,
+    minHeight: sz(64),
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.md,
+    borderWidth: 1.5,
+    borderColor: Colors.green.border,
+    backgroundColor: Colors.card,
   },
-  countPillDone: { backgroundColor: Colors.green.bg },
-  count: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.inkSoft, fontVariant: ['tabular-nums'] },
-  track: { height: 5, borderRadius: 3, backgroundColor: Colors.trackSoft, overflow: 'hidden', marginTop: Space.md },
-  fill: { height: '100%', borderRadius: 3, backgroundColor: Colors.green.fg },
-  hint: { ...Type.caption, color: Colors.inkFaint, marginTop: Space.sm },
-  list: { marginTop: Space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, height: sz(60) },
-  rowDense: { height: Math.max(48, sz(52)) },
-  tile: {
-    width: TILE,
-    height: TILE,
-    borderRadius: sz(13),
-    backgroundColor: Colors.cardAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  tileDense: { width: sz(40), height: sz(40), borderRadius: sz(12) },
-  tileOn: { backgroundColor: Colors.green.bg },
-  labelBox: { flex: 1, justifyContent: 'center' },
-  label: { ...Type.body, fontFamily: Font.medium, fontSize: fz(16) },
-  strike: { position: 'absolute', left: 0, top: '50%', height: 1.5, marginTop: 0, borderRadius: 1, backgroundColor: Colors.inkFaint },
-  box: {
-    width: sz(26),
-    height: sz(26),
-    borderRadius: sz(8),
-    borderWidth: 2,
-    borderColor: Colors.lineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  boxFill: { backgroundColor: Colors.green.fg, borderRadius: sz(6), margin: -2 },
+  bigRowDense: { minHeight: Math.max(48, sz(54)) },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, height: sz(48), paddingHorizontal: Space.md },
+  tile: { width: sz(40), height: sz(40), borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  tileBig: { backgroundColor: Colors.green.bg },
+  label: { ...Type.body, fontFamily: Font.medium, fontSize: fz(16), flex: 1, color: Colors.ink },
+  labelBig: { fontFamily: Font.semibold, color: Colors.ink },
+  circle: { width: sz(26), height: sz(26), borderRadius: sz(13), borderWidth: 2, borderColor: Colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  circleBig: { width: sz(30), height: sz(30), borderRadius: sz(15), borderColor: Colors.green.fg },
+  circleOn: { backgroundColor: Colors.green.fg, borderColor: Colors.green.fg },
+  foldRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: sz(48), marginTop: Space.xs },
+  foldText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.inkSoft },
 });

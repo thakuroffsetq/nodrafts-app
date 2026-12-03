@@ -1,77 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 
-
-import { Colors, Font, fz, hexA, sz } from '@/constants/theme';
-import { useI18n } from '@/i18n';
+import { Colors } from '@/constants/theme';
 import { setBrowserChrome } from '@/services/browser-chrome';
 
-import { Logo } from './logo';
-
-const MIN_MS = 1400;
-
 /**
- * Branded loading screen shown on launch. Takes over from the native splash
- * (same plum background) and fades away once the app is ready.
+ * Launch splash = exactly the app's loading time, for everyone (2026-12-03).
+ *  - web: the splash is plain HTML in public/index.html, so it shows from the very first frame (before the
+ *    JavaScript has even downloaded). When the app is ready we fade it out and remove it.
+ *  - native: the system launch screen (logo on the brand colour, app.json) stays up until the app is
+ *    ready, then fades away.
+ * No extra animated screen and no minimum time.
  */
 export function SplashOverlay({ ready }: { ready: boolean }) {
-  const { t } = useI18n();
-  const [gone, setGone] = useState(false);
-  const [minElapsed, setMinElapsed] = useState(false);
-  const logo = useState(() => new Animated.Value(0))[0];
-  const fade = useState(() => new Animated.Value(1))[0];
-  const dot = useState(() => new Animated.Value(0))[0];
-
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
-    Animated.spring(logo, { toValue: 1, useNativeDriver: true, friction: 6, tension: 40 }).start();
-    Animated.loop(Animated.timing(dot, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true })).start();
-    const id = setTimeout(() => setMinElapsed(true), MIN_MS);
-    return () => clearTimeout(id);
-  }, [logo, dot]);
-
-  useEffect(() => {
-    if (ready && minElapsed) {
-      // the splash is leaving: the browser's status bar / toolbar take the app's colour
-      setBrowserChrome(Colors.bg);
-      Animated.timing(fade, { toValue: 0, duration: 380, useNativeDriver: true }).start(() => setGone(true));
+    if (!ready) return;
+    if (Platform.OS !== 'web') {
+      SplashScreen.hideAsync().catch(() => {});
+      return;
     }
-  }, [ready, minElapsed, fade]);
+    if (typeof document === 'undefined') return;
+    setBrowserChrome(Colors.bg); // browser bars switch from the splash colour to the app's grey
+    const el = document.getElementById('nd-splash');
+    if (!el) return;
+    el.classList.add('nd-hide');
+    const id = setTimeout(() => el.remove(), 320);
+    return () => clearTimeout(id);
+  }, [ready]);
 
-  if (gone) return null;
-
-  const scale = logo.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] });
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.wrap, { opacity: fade }]} pointerEvents={ready && minElapsed ? 'none' : 'auto'}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.brand }]} />
-      <Animated.View style={{ opacity: logo, transform: [{ scale }], alignItems: 'center', gap: sz(18) }}>
-        <Logo size={sz(40)} />
-        <Text style={styles.tag}>{t('splash.tagline').toUpperCase()}</Text>
-      </Animated.View>
-      <View style={styles.dots}>
-        {[0, 1, 2].map((i) => (
-          <Animated.View
-            key={i}
-            style={[
-              styles.dot,
-              {
-                opacity: dot.interpolate({
-                  inputRange: [0, (i + 0.5) / 4, 1],
-                  outputRange: [0.25, 1, 0.25],
-                }),
-              },
-            ]}
-          />
-        ))}
-      </View>
-    </Animated.View>
-  );
+  return null;
 }
-
-const styles = StyleSheet.create({
-  wrap: { backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
-  tag: { color: hexA(Colors.white, 0.7), fontSize: fz(13), fontFamily: Font.semibold, letterSpacing: 2.4 },
-  dots: { position: 'absolute', bottom: sz(90), flexDirection: 'row', gap: sz(8) },
-  dot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.white },
-});
