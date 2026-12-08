@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateBoxToday: { backgroundColor: Colors.plum, borderColor: Colors.plum },
+  dateBoxToday: { backgroundColor: Colors.accent, borderColor: Colors.accent },
   dateDow: { fontFamily: Font.semibold, fontSize: fz(11), letterSpacing: 0.6, color: Colors.inkFaint },
   dateNum: { fontFamily: Font.bold, fontSize: fz(20), color: Colors.ink, marginTop: -2 },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },

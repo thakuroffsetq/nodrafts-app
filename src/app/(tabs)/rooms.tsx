@@ -127,14 +127,14 @@ export default function RoomsScreen() {
               <Icon
                 name={hotelByLocation ? 'map-marker-check-outline' : 'map-marker-outline'}
                 size={sz(17)}
-                color={Colors.plum}
+                color={Colors.accent}
                 strokeWidth={2.3}
                 play={hotelTaps}
               />
               <Text style={styles.hotelName} numberOfLines={1}>
                 {hotel.name}
               </Text>
-              {multiHotel && <Icon name="chevron-down" size={sz(16)} color={Colors.plum} strokeWidth={2.4} play={hotelTaps} />}
+              {multiHotel && <Icon name="chevron-down" size={sz(16)} color={Colors.accent} strokeWidth={2.4} play={hotelTaps} />}
             </PressableScale>
           )}
           <Text style={styles.date}>{date.charAt(0).toUpperCase() + date.slice(1)}</Text>
@@ -182,7 +182,7 @@ export default function RoomsScreen() {
                   haptic.select();
                   refreshRooms();
                 }}
-                tintColor={Colors.plum}
+                tintColor={Colors.accent}
                 progressViewOffset={insets.top}
               />
             }
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   barRow: { height: BAR_ROW, flexDirection: 'row', alignItems: 'center', gap: Space.md },
   root: { flex: 1, backgroundColor: Colors.bg },
   hotelLine: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', maxWidth: '100%', minHeight: sz(32), marginBottom: 2 },
-  hotelName: { fontFamily: Font.semibold, fontSize: fz(15), color: Colors.plum, flexShrink: 1 },
+  hotelName: { fontFamily: Font.semibold, fontSize: fz(15), color: Colors.accent, flexShrink: 1 },
   date: { ...Type.title, color: Colors.ink },
   greeting: { ...Type.callout, color: Colors.inkSoft },
   body: { width: '100%', maxWidth: MaxWidth, alignSelf: 'center', paddingHorizontal: Space.lg },

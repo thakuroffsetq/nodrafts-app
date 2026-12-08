@@ -9,7 +9,6 @@ import { HotelSwitchSheet } from '@/components/hotel-switch-sheet';
 import { HotelLogo } from '@/components/hotel-logo';
 import { Icon } from '@/components/icon';
 import { LanguageSwitch } from '@/components/language-switch';
-import { ThemeSwitch } from '@/components/theme-switch';
 import { Logo } from '@/components/logo';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
@@ -20,7 +19,7 @@ import { TAB_BAR_SPACE, TabBarBackdrop } from '@/components/tab-bar';
 import { Tag } from '@/components/tag';
 import { Toggle } from '@/components/toggle';
 import { BlurHost, BlurTarget } from '@/components/blur-target';
-import { CAN_SWITCH_THEME, Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, MaxWidth, Radius, shadow, Space, sz, Type } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { APK_MB, canOfferApk, downloadApk } from '@/services/app-download';
 import { BIO_METHOD, getBiometricKind, type BiometricKind } from '@/services/biometrics';
@@ -72,14 +71,14 @@ export default function ProfileScreen() {
             <View style={styles.body}>
               {/* Identity */}
               <Card style={styles.me}>
-                <LinearGradient colors={[Colors.plumBright, Colors.plumBright]} style={styles.avatar}>
+                <LinearGradient colors={[Colors.accentBright, Colors.accentBright]} style={styles.avatar}>
                   <Text style={styles.avatarText}>{initials}</Text>
                 </LinearGradient>
                 <View style={{ flex: 1, gap: sz(6) }}>
                   <Text style={styles.name} numberOfLines={1}>
                     {user.name}
                   </Text>
-                  <Tag size="sm" icon="broom" label={t(`role.${user.role}`)} tint={Colors.violet} />
+                  <Tag size="sm" icon="broom" label={t(`role.${user.role}`)} tint={Colors.slate} />
                 </View>
               </Card>
 
@@ -87,14 +86,6 @@ export default function ProfileScreen() {
                 <SectionLabel>{t('profile.language')}</SectionLabel>
                 <LanguageSwitch tall />
               </View>
-
-              {/* design review: switch the colour theme (web only) */}
-              {CAN_SWITCH_THEME && (
-                <View>
-                  <SectionLabel>{t('profile.colours')}</SectionLabel>
-                  <ThemeSwitch />
-                </View>
-              )}
 
               {hotel && (
                 <View>
@@ -132,7 +123,7 @@ export default function ProfileScreen() {
                     {bioKind !== 'none' && (
                       <Text style={styles.rowSub} numberOfLines={1}>
                         {cap(t(BIO_METHOD[bioKind].name))} ·{' '}
-                        <Text style={[styles.rowState, { color: biometricEnabled ? Colors.plum : Colors.inkFaint }]}>
+                        <Text style={[styles.rowState, { color: biometricEnabled ? Colors.accent : Colors.inkFaint }]}>
                           {t(biometricEnabled ? 'common.on' : 'common.off')}
                         </Text>
                       </Text>
@@ -178,7 +169,7 @@ export default function ProfileScreen() {
 function RowIcon({ icon, play }: { icon: IconName; play?: unknown }) {
   return (
     <View style={styles.rowIcon}>
-      <Icon name={icon} size={sz(22)} color={Colors.plum} play={play} />
+      <Icon name={icon} size={sz(22)} color={Colors.accent} play={play} />
     </View>
   );
 }
@@ -216,7 +207,7 @@ const styles = StyleSheet.create({
   list: { backgroundColor: Colors.card, borderRadius: Radius.lg, paddingHorizontal: Space.lg },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: sz(68), paddingVertical: Space.sm },
   divider: { borderBottomWidth: 1, borderBottomColor: Colors.hairline },
-  rowIcon: { width: sz(40), height: sz(40), borderRadius: sz(12), backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: sz(40), height: sz(40), borderRadius: sz(12), backgroundColor: Colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { ...Type.bodyStrong, fontFamily: Font.medium, color: Colors.ink },
   rowSub: { fontFamily: Font.medium, fontSize: fz(13), color: Colors.inkSoft },
   rowState: { fontFamily: Font.semibold, fontSize: fz(13) },

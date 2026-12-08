@@ -66,7 +66,7 @@ export function HotelPickerList({ onPicked }: { onPicked: () => void }) {
                   <Tag
                     size="sm"
                     icon="map-marker-radius-outline"
-                    tint={Colors.violet}
+                    tint={Colors.slate}
                     label={t('hotel.nearest', { km: locate.km < 10 ? locate.km.toFixed(1) : Math.round(locate.km) })}
                     style={{ marginTop: 4 }}
                   />
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     overflow: 'hidden',
   },
-  cardActive: { borderColor: Colors.plumLine },
+  cardActive: { borderColor: Colors.accentLine },
   name: { ...Type.bodyStrong, color: Colors.ink },
   city: { ...Type.caption, color: Colors.inkSoft },
   go: {
@@ -135,5 +135,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  goActive: { backgroundColor: Colors.plum, borderColor: Colors.plum },
+  goActive: { backgroundColor: Colors.accent, borderColor: Colors.accent },
 });

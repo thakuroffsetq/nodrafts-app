@@ -204,7 +204,7 @@ export default function ChatThreadScreen() {
                       onChangeText={setText}
                       placeholder={t('chat.typePh')}
                       placeholderTextColor={Colors.inkFaint}
-                      selectionColor={Colors.plum}
+                      selectionColor={Colors.accent}
                       style={styles.input}
                       multiline
                       // web renders a 2-row textarea by default — keep it one line until it grows
@@ -276,7 +276,7 @@ function Bubble({ msg, first, time, animate, showAuthor }: { msg: ChatMessage; f
     </>
   );
   const bubble = mine ? (
-    <LinearGradient colors={[Colors.plum, Colors.plum]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
+    <LinearGradient colors={[Colors.accent, Colors.accent]} style={[styles.bubble, styles.mine, first && styles.mineTail, animate && styles.fill]}>
       {body}
     </LinearGradient>
   ) : (
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingVertical: sz(13),
   },
-  inputBoxFocused: { borderColor: Colors.plumLine },
+  inputBoxFocused: { borderColor: Colors.accentLine },
   input: {
     fontFamily: Font.regular,
     fontSize: fz(17),
@@ -375,5 +375,5 @@ const styles = StyleSheet.create({
   } as object,
   bubbleWrapAnim: { maxWidth: '80%', flexDirection: 'row' },
   fill: { maxWidth: '100%' },
-  send: { width: sz(52), height: sz(52), borderRadius: Radius.lg, backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
+  send: { width: sz(52), height: sz(52), borderRadius: Radius.lg, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
 });

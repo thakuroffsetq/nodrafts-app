@@ -13,7 +13,7 @@ import { Frosted } from './frosted';
 import { Icon, type IconName } from './icon';
 import { useReducedMotion } from './motion';
 
-/** Floating rounded tab bar. Active tab = plum icon on a soft plum pill. */
+/** Floating rounded tab bar. Active tab = accent icon on a soft accent pill. */
 export function TabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { t } = useI18n();
   const { user } = useApp();
@@ -70,7 +70,7 @@ function TabItem({ focused, label, icon, onPress }: { focused: boolean; label: s
             { opacity: on, transform: [{ scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] },
           ]}
         />
-        <Icon name={icon} size={sz(24)} color={focused ? Colors.plum : Colors.inkFaint} strokeWidth={focused ? 2.4 : 1.9} play={focused} />
+        <Icon name={icon} size={sz(24)} color={focused ? Colors.accent : Colors.inkFaint} strokeWidth={focused ? 2.4 : 1.9} play={focused} />
       </Animated.View>
       <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
         {label}
@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
   } as object,
   item: { flex: 1, alignItems: 'center', gap: 2, minHeight: sz(60), justifyContent: 'center' },
   pill: { width: sz(60), height: sz(34), borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  pillActive: { backgroundColor: Colors.plumSoft, borderRadius: Radius.pill },
+  pillActive: { backgroundColor: Colors.accentSoft, borderRadius: Radius.pill },
   label: { fontFamily: Font.medium, fontSize: fz(12), color: Colors.inkFaint },
-  labelActive: { color: Colors.plum, fontFamily: Font.semibold },
+  labelActive: { color: Colors.accent, fontFamily: Font.semibold },
 });
 
 /** Space screens should leave at the bottom so content clears the floating bar. */

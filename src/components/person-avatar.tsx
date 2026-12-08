@@ -38,9 +38,9 @@ export function Avatar({ name, kind = 'direct', size = 52, online }: { name: str
       <View
         style={[
           styles.base,
-          { width: size, height: size, borderRadius: size * 0.32, backgroundColor: Colors.plumSoft, borderWidth: 1, borderColor: Colors.plumLine },
+          { width: size, height: size, borderRadius: size * 0.32, backgroundColor: Colors.accentSoft, borderWidth: 1, borderColor: Colors.accentLine },
         ]}>
-        <Icon name="pound" size={size * 0.42} color={Colors.plum} strokeWidth={2.3} />
+        <Icon name="pound" size={size * 0.42} color={Colors.accent} strokeWidth={2.3} />
       </View>
     );
   }

@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { toISODate } from '@/data/mock';
 import type { Hotel, Room, RoomStatus, User } from '@/data/types';
-import { noneChecked } from '@/components/status';
+import { allChecked } from '@/components/status';
 import { api } from '@/services/api';
 import { findNearestHotel, hasLocationPermission, withTimeout, type NearestResult } from '@/services/location';
 import { storage } from '@/services/storage';
@@ -182,7 +182,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               ...r,
               status,
               startedAt: status === 'in_progress' ? Date.now() : status === 'dirty' ? undefined : r.startedAt,
-              checks: status === 'in_progress' ? noneChecked() : status === 'dirty' ? undefined : r.checks,
+              checks: status === 'in_progress' ? allChecked() : status === 'dirty' ? undefined : r.checks,
               finishedAt: status === 'clean' ? Date.now() : r.finishedAt,
             }
           : r

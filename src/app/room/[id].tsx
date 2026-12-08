@@ -77,8 +77,9 @@ export default function RoomScreen() {
     }
   };
 
-  // no saved ticks: finished rooms count as fully done, everything else starts empty
-  const checks = room.checks ?? (isDone(room.status) ? allChecked() : noneChecked());
+  // Tasks start ticked (2026-12-08): housekeepers nearly always do all of them, so they only untick
+  // what they couldn't do. Before Start nothing is recorded yet.
+  const checks = room.checks ?? (room.status === 'dirty' ? noneChecked() : allChecked());
   const unticked = CHECKLIST.filter((_, i) => !checks[i]);
 
   /** Done: if something is unticked, confirm first (finishing is still allowed). */
@@ -90,10 +91,10 @@ export default function RoomScreen() {
   };
 
   const toggle = (i: number) => {
-    const next = checks.map((c, j) => (j === i ? !c : c));
-    // all 5 done → a little success after the tick's snap
-    if (next.every(Boolean) && !checks.every(Boolean)) setTimeout(() => haptic.success(), 140);
-    setRoomChecks(room.id, next);
+    setRoomChecks(
+      room.id,
+      checks.map((c, j) => (j === i ? !c : c))
+    );
   };
 
   const report = async (r: IssueReport) => {
@@ -118,15 +119,16 @@ export default function RoomScreen() {
     haptic.soft();
     change('dirty');
   };
-  // Stopping is only offered while nothing is ticked — once work is recorded, it can't be thrown away by accident.
-  const canStop = room.status === 'in_progress' && !checks.some(Boolean);
+  // Stop is offered while cleaning (tasks start ticked, so ticks no longer tell us work was recorded);
+  // it always asks first.
+  const canStop = room.status === 'in_progress';
 
   const primary = (() => {
     switch (room.status) {
       case 'dirty':
         return <BigButton size="xl" label={t('room.start')} icon="play" onPress={start} loading={busy} />;
       case 'in_progress':
-        return <BigButton size="xl" variant="success" label={t('room.finish')} icon="check" onPress={finish} loading={busy} />;
+        return <BigButton size="xl" label={t('room.finish')} icon="check" onPress={finish} loading={busy} />;
       case 'dnd':
         return <BigButton size="lg" label={t('room.dndOff')} icon="door-open" onPress={() => change('dirty')} loading={busy} />;
       case 'clean':
@@ -183,7 +185,7 @@ export default function RoomScreen() {
                             accessibilityLabel={`${t(s.label)}, ${t('room.timer', { m: Math.floor(elapsed / 60) })}`}>
                             <Icon name={s.icon} size={sz(18)} color={s.tint.fg} />
                             <Text style={[styles.liveLabel, { color: s.tint.fg }]}>{t(s.label)}</Text>
-                            <View style={[styles.liveSep, { backgroundColor: Colors.plumLine }]} />
+                            <View style={[styles.liveSep, { backgroundColor: Colors.accentLine }]} />
                             <Text style={[styles.liveTime, { color: Colors.inkSoft }]}>{formatElapsed(elapsed)}</Text>
                           </View>
                         ) : (
@@ -200,14 +202,14 @@ export default function RoomScreen() {
                     { icon: 'stairs', label: t('room.floor', { n: room.floor }), tint: Colors.slate },
                   ]}
                 />
+                {/* the manager's note rides in the same card — no separate box */}
+                {room.note ? (
+                  <View style={styles.note}>
+                    <Icon name="note-text-outline" size={sz(18)} color={Colors.inkSoft} />
+                    <Text style={styles.noteText}>{room.note}</Text>
+                  </View>
+                ) : null}
               </View>
-
-              {room.note ? (
-                <View style={styles.note}>
-                  <Icon name="note-text-outline" size={sz(20)} color={Colors.amber.fg} />
-                  <Text style={styles.noteText}>{room.note}</Text>
-                </View>
-              ) : null}
 
               {/* Checklist — shown for every room except Do-not-disturb */}
               {room.status !== 'dnd' && (
@@ -264,23 +266,21 @@ export default function RoomScreen() {
             {room.status === 'dirty' && (
               <SideButton illo="door-hanger" tint={Colors.slate} label={t('room.dndShort')} height={ctaH} onPress={() => change('dnd')} />
             )}
-            {/* Stop — only while nothing is ticked; a started-by-mistake room goes back to To clean */}
+            {/* Stop — a started-by-mistake room goes back to To clean */}
             {primary && <View style={{ flex: 1 }}>{primary}</View>}
             {canStop && (
-              // Far right, after Done — never in Do not disturb's old spot; rose tile + red stop sign, pops in. Always confirms.
+              // Far right, after Done — a quiet neutral tile (not a red alarm). Always confirms.
               <Appear from="scale" duration={320}>
                 <PressableScale
                   onPress={() => {
                     haptic.warning();
                     setStopAsk(true);
                   }}
-                  style={[styles.problemBtn, styles.stopBtn, { height: ctaH, width: ctaH, borderRadius: Radius.lg }]}
+                  style={[styles.problemBtn, shadowSm, { height: ctaH, width: ctaH, borderRadius: Radius.lg }]}
                   accessibilityRole="button"
                   accessibilityLabel={t('room.stop')}>
-                  <View style={styles.stopIcon}>
-                    <Icon name="stop" size={sz(22)} color={Colors.white} strokeWidth={2.6} playOnMount />
-                  </View>
-                  <Text style={[styles.problemText, styles.stopText]} numberOfLines={1}>
+                  <Icon name="stop" size={sz(22)} color={Colors.inkSoft} strokeWidth={2.4} />
+                  <Text style={styles.problemText} numberOfLines={1}>
                     {t('room.stopShort')}
                   </Text>
                 </PressableScale>
@@ -305,7 +305,6 @@ export default function RoomScreen() {
           </View>
           <View style={{ gap: Space.sm, marginTop: Space.xl }}>
             <BigButton
-              variant="success"
               label={t('check.finishAnyway')}
               icon="check"
               onPress={() => {
@@ -348,7 +347,7 @@ export default function RoomScreen() {
         {toast && (
           <Appear from="up" distance={16} style={[styles.toastWrap, { bottom: insets.bottom + 120 }]}>
             <View style={styles.toast} pointerEvents="none">
-              <Icon name="check-circle" size={sz(20)} color={Colors.glowGreen} playOnMount />
+              <Icon name="check-circle" size={sz(20)} color={Colors.green.fg} />
               <Text style={styles.toastText}>{toast}</Text>
             </View>
           </Appear>
@@ -382,7 +381,7 @@ function FactBar({ facts }: { facts: FactItem[] }) {
 
 const UNDO_MS = 8000;
 
-/** Dark bar: "Cleaning started  [↶ Undo]". Its background is the countdown — a warm fill that drains right → left. */
+/** White bar: "Cleaning started  [↶ Undo]". A thin accent line along the bottom drains right → left as the countdown. */
 function UndoBar({ label, action, onUndo }: { label: string; action: string; onUndo: () => void }) {
   const [left] = useState(() => new Animated.Value(1));
   const [taps, tap] = usePlay();
@@ -395,12 +394,12 @@ function UndoBar({ label, action, onUndo }: { label: string; action: string; onU
     <View style={styles.undo}>
       {/* the time left, as the bar's own background */}
       <Animated.View pointerEvents="none" style={[styles.undoFill, { width: left.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
-      <View style={styles.timerDot} />
+      <Icon name="timer-sand" size={sz(18)} color={Colors.inkSoft} />
       <Text style={styles.undoText} numberOfLines={1}>
         {label}
       </Text>
       <PressableScale onPressIn={tap} onPress={onUndo} style={styles.undoBtn} accessibilityRole="button" accessibilityLabel={action}>
-        <Icon name="undo" size={sz(20)} color={Colors.night} strokeWidth={2.6} play={taps} />
+        <Icon name="undo" size={sz(20)} color={Colors.accent} strokeWidth={2.4} play={taps} />
         <Text style={styles.undoBtnText}>{action}</Text>
       </PressableScale>
     </View>
@@ -472,10 +471,12 @@ const styles = StyleSheet.create({
     gap: sz(6),
     height: sz(26),
     paddingHorizontal: sz(10),
-    borderRadius: sz(13),
-    backgroundColor: Colors.night,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.amber.bg,
+    borderWidth: 1,
+    borderColor: Colors.amber.border,
   },
-  barTimerText: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.timer, fontVariant: ['tabular-nums'] },
+  barTimerText: { fontFamily: Font.semibold, fontSize: fz(13), color: Colors.amber.fg, fontVariant: ['tabular-nums'] },
   back: { width: sz(44), height: sz(44), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
 
   hero: { borderRadius: Radius.xl, padding: Space.lg, paddingLeft: Space.lg + 4, overflow: 'hidden', backgroundColor: Colors.card },
@@ -484,14 +485,11 @@ const styles = StyleSheet.create({
   heroLabelRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: sz(26) },
   ctaRow: { flexDirection: 'row', alignItems: 'center', gap: sz(10) },
   problemBtn: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.hairline, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  stopBtn: { backgroundColor: Colors.rose.bg, borderColor: Colors.rose.border, borderWidth: 1.5, gap: sz(4) },
-  stopIcon: { width: sz(32), height: sz(32), borderRadius: Radius.md, backgroundColor: Colors.rose.fg, alignItems: 'center', justifyContent: 'center' },
-  stopText: { color: Colors.rose.fg, fontFamily: Font.bold, fontSize: fz(13) },
   problemWide: { flex: 1, flexDirection: 'row', gap: Space.sm },
   problemText: { fontFamily: Font.semibold, fontSize: fz(11), lineHeight: fz(13), color: Colors.inkSoft, textAlign: 'center', paddingHorizontal: 2 },
   number: { fontFamily: Font.bold, fontSize: nf(sz(52)), letterSpacing: -2, lineHeight: nf(sz(60)), color: Colors.ink },
 
-  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.timerDot },
+  timerDot: { width: sz(7), height: sz(7), borderRadius: 4, backgroundColor: Colors.amber.fg },
 
   factBar: {
     flexDirection: 'row',
@@ -525,16 +523,15 @@ const styles = StyleSheet.create({
   liveTime: { fontFamily: Font.bold, fontSize: fz(15), fontVariant: ['tabular-nums'] },
   note: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    backgroundColor: Colors.amber.bg,
-    borderWidth: 1,
-    borderColor: Colors.amber.border,
-    paddingVertical: Space.md,
-    paddingHorizontal: Space.lg,
-    borderRadius: Radius.lg,
+    alignItems: 'flex-start',
+    gap: Space.sm,
+    marginTop: Space.sm,
+    paddingVertical: sz(10),
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.md,
+    backgroundColor: hexA(Colors.white, 0.75),
   },
-  noteText: { ...Type.bodyStrong, color: Colors.ink, flex: 1 },
+  noteText: { ...Type.callout, fontFamily: Font.medium, color: Colors.ink, flex: 1 },
   state: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -583,30 +580,36 @@ const styles = StyleSheet.create({
     paddingLeft: Space.lg,
     paddingRight: sz(6),
     height: sz(60),
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.night,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.hairline,
     overflow: 'hidden',
+    ...(shadowSm as object),
   },
-  undoText: { flex: 1, fontFamily: Font.semibold, fontSize: fz(16), color: Colors.white },
+  undoText: { flex: 1, fontFamily: Font.medium, fontSize: fz(16), color: Colors.ink },
   undoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: sz(6),
     height: sz(48),
     paddingHorizontal: Space.lg,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.timer,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.accentSoft,
   },
-  undoBtnText: { fontFamily: Font.bold, fontSize: fz(16), color: Colors.night },
-  undoFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: hexA(Colors.timer, 0.26) },
+  undoBtnText: { fontFamily: Font.semibold, fontSize: fz(16), color: Colors.accent },
+  undoFill: { position: 'absolute', left: 0, bottom: 0, height: 3, backgroundColor: Colors.accent },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
-    backgroundColor: Colors.night,
+    backgroundColor: Colors.green.bg,
+    borderWidth: 1,
+    borderColor: Colors.green.border,
     paddingHorizontal: Space.xl,
     height: sz(52),
-    borderRadius: Radius.pill,
+    borderRadius: Radius.lg,
+    ...(shadowSm as object),
   },
-  toastText: { fontFamily: Font.semibold, fontSize: fz(16), color: Colors.white },
+  toastText: { fontFamily: Font.semibold, fontSize: fz(16), color: Colors.green.fg },
 });

@@ -25,7 +25,7 @@ export function GetAppCard() {
       accessibilityRole="link"
       accessibilityLabel={t('app.get')}>
       <View style={styles.tile}>
-        <Icon name="smartphone" size={sz(22)} color={Colors.plum} play={taps} />
+        <Icon name="smartphone" size={sz(22)} color={Colors.accent} play={taps} />
       </View>
       <View style={{ flex: 1, gap: 1 }}>
         <Text style={styles.title}>{t('app.get')}</Text>
@@ -50,8 +50,8 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     backgroundColor: Colors.card,
   },
-  tile: { width: sz(44), height: sz(44), borderRadius: sz(14), backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: sz(44), height: sz(44), borderRadius: sz(14), backgroundColor: Colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   title: { ...Type.bodyStrong, fontSize: fz(16), color: Colors.ink },
   sub: { fontFamily: Font.medium, fontSize: fz(13), color: Colors.inkSoft },
-  go: { width: sz(38), height: sz(38), borderRadius: Radius.md, backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
+  go: { width: sz(38), height: sz(38), borderRadius: Radius.md, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
 });

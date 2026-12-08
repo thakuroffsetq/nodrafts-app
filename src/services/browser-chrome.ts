@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 /**
  * Web only: tells the phone's browser what colour the page is at its edges, so Safari/Chrome's
- * status bar and bottom toolbar blend into the app instead of showing a white (or plum) strip.
+ * status bar and bottom toolbar blend into the app instead of showing a white strip.
  *  - `theme-color` is what Safari up to iOS 18 and Chrome tint their bars with
  *  - the <html>/<body> background is what newer Safari (iOS 26's floating toolbar) samples
  */

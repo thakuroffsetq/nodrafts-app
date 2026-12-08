@@ -20,7 +20,7 @@ On web those fall back gracefully (password login, manual hotel pick).
 
 ## Flow
 
-1. **Splash**: plum loading screen with the logo
+1. **Splash**: blue loading screen with the logo
 2. **Login**: language flags, email + password. After the first login it offers Face ID / fingerprint.
    Next launch opens the Face ID / fingerprint prompt automatically.
 3. **Hotel picker** (only when the user has more than one hotel): logo cards + "Find my hotel" (GPS).
@@ -38,7 +38,8 @@ On web those fall back gracefully (password login, manual hotel pick).
 | Data types (Room, Hotel, Shift…) | `src/data/types.ts` |
 | Which tabs each role sees | `src/config/roles.ts` |
 | Room status colours / icons | `src/components/status.ts` |
-| **3D illustrations (drop PNGs here, auto-loaded)** | `assets/illos/` — see its README for file names |
+| **The look: colours, type, buttons, notices** | `docs/THEME.md` (and `src/constants/theme.ts`) |
+| **Handover notes** | `docs/HANDOFF.md` |
 | Face ID / fingerprint | `src/services/biometrics.ts` |
 | GPS nearest-hotel | `src/services/location.ts` |
 | Screens (Expo Router) | `src/app/` |

@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, nf, Radius, shadowSm, sz, TOUCH } from '@/constants/theme';
+import { Colors, Font, nf, Radius, shadowSm, sz, TOUCH } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 
 import { Icon } from './icon';
@@ -10,9 +10,9 @@ import type { IconName } from './status';
 
 type Variant = 'primary' | 'success' | 'danger' | 'secondary' | 'ghost';
 
-/** solid fill per variant (no gradient, no glow): brand blue to act, green to finish, red for danger */
+/** solid fill per variant (no gradient, no glow): brand blue for the main action (Start, Done), red only to confirm something destructive. See docs/THEME.md. */
 const FILLED: Record<'primary' | 'success' | 'danger', string> = {
-  primary: Colors.plum,
+  primary: Colors.accent,
   success: Colors.green.fg,
   danger: Colors.rose.fg,
 };
@@ -30,7 +30,7 @@ interface Props {
 }
 
 /**
- * The one main action on a screen: a solid colour button (blue, green for Done, red for danger). No gradient or glow.
+ * The one main action on a screen: a solid brand-blue button (red only for destructive confirms). No gradient or glow.
  */
 export function BigButton({ label, icon, trailingIcon, onPress, variant = 'primary', size = 'lg', loading, disabled, style }: Props) {
   const height = size === 'xl' ? sz(76) : size === 'lg' ? sz(62) : TOUCH; // same scale as the side buttons beside it (Problem? / DND)
@@ -39,7 +39,7 @@ export function BigButton({ label, icon, trailingIcon, onPress, variant = 'prima
   const iconSize = size === 'xl' ? 28 : 24;
   const [taps, tap] = usePlay();
   const filled = variant === 'primary' || variant === 'success' || variant === 'danger';
-  const fg = filled ? Colors.white : Colors.plum;
+  const fg = filled ? Colors.white : Colors.accent;
   // Main (filled) actions get a firmer tap than secondary ones.
   const handlePress = () => {
     if (filled) haptic.press();
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   // (a sheet), so the last button hung off the bottom of the screen. The fixed height is enough.
   plain: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: sz(24), overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: sz(10) },
-  label: { fontFamily: 'Inter_600SemiBold' },
+  label: { fontFamily: Font.semibold },
   secondary: { backgroundColor: Colors.card, borderWidth: 1, borderColor: Colors.hairline },
   ghost: { backgroundColor: 'transparent' },
 });

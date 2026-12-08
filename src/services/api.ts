@@ -6,7 +6,7 @@
  * implement `HttpApi` (same interface) and switch `api` at the bottom of this file.
  */
 import { DEMO_EMAIL, DEMO_PASSWORD, HOTELS, MESSAGES, MOCK_USER, PEOPLE, ROOMS, THREADS, buildShifts } from '@/data/mock';
-import { noneChecked } from '@/components/status';
+import { allChecked } from '@/components/status';
 import type { ChatMessage, ChatThread, Hotel, IssueReport, Person, Room, RoomStatus, Shift, User } from '@/data/types';
 
 export interface Session {
@@ -74,7 +74,7 @@ class MockApi implements Api {
     room.status = status;
     if (status === 'in_progress') {
       room.startedAt = Date.now();
-      room.checks = noneChecked(); // housekeeper ticks each task as she finishes it
+      room.checks = allChecked(); // tasks start ticked; the housekeeper unticks what she could not do
     }
     if (status === 'clean') room.finishedAt = Date.now();
     if (status === 'dirty') {

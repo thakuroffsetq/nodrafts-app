@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, Radius, sz, Type, type Tint } from '@/constants/theme';
+import { Colors, Font, Radius, sz, Type, type Tint } from '@/constants/theme';
 
 import { Icon } from './icon';
 import type { IconName } from './status';
@@ -60,7 +60,7 @@ export function Tag({
 
 const SIZES = {
   sm: { h: 28, px: 10, gap: 4, icon: 15, text: { ...Type.caption } },
-  md: { h: 34, px: 12, gap: sz(6), icon: 18, text: { ...Type.callout, fontFamily: 'Inter_600SemiBold' } },
+  md: { h: 34, px: 12, gap: sz(6), icon: 18, text: { ...Type.callout, fontFamily: Font.semibold } },
   lg: { h: 44, px: 16, gap: sz(8), icon: 22, text: { ...Type.bodyStrong } },
 };
 

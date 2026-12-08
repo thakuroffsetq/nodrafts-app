@@ -185,7 +185,7 @@ export function ReportSheet({ visible, onClose, onSend }: { visible: boolean; on
 function PhotoButton({ icon, label, onPress }: { icon: 'camera' | 'image-plus'; label: string; onPress: () => void }) {
   return (
     <PressableScale onPress={onPress} style={styles.photoBtn} accessibilityRole="button" accessibilityLabel={label}>
-      <Icon name={icon} size={sz(24)} color={Colors.plum} />
+      <Icon name={icon} size={sz(24)} color={Colors.accent} />
       <Text style={styles.photoBtnText}>{label}</Text>
     </PressableScale>
   );
@@ -201,7 +201,7 @@ function Field({ label, placeholder, value, onChange }: { label: string; placeho
         onChangeText={onChange}
         placeholder={placeholder}
         placeholderTextColor={Colors.inkFaint}
-        selectionColor={Colors.plum}
+        selectionColor={Colors.accent}
         multiline
         {...(Platform.OS === 'web' ? { rows: 2 } : {})}
         onFocus={() => setFocused(true)}
@@ -230,8 +230,8 @@ const styles = StyleSheet.create({
 
   picked: { flexDirection: 'row', alignItems: 'center', gap: Space.md, backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Space.md },
   pickedText: { ...Type.bodyStrong, color: Colors.ink, flex: 1 },
-  change: { paddingHorizontal: Space.md, height: sz(36), borderRadius: Radius.pill, backgroundColor: Colors.plumSoft, justifyContent: 'center' },
-  changeText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.plum },
+  change: { paddingHorizontal: Space.md, height: sz(36), borderRadius: Radius.pill, backgroundColor: Colors.accentSoft, justifyContent: 'center' },
+  changeText: { fontFamily: Font.semibold, fontSize: fz(14), color: Colors.accent },
 
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { ...Type.callout, fontFamily: Font.semibold, color: Colors.ink, marginLeft: 2 },
@@ -258,13 +258,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: Colors.plumLine,
-    backgroundColor: Colors.plumSoft,
+    borderColor: Colors.accentLine,
+    backgroundColor: Colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
   },
-  photoBtnText: { fontFamily: Font.semibold, fontSize: fz(11), color: Colors.plum },
+  photoBtnText: { fontFamily: Font.semibold, fontSize: fz(11), color: Colors.accent },
   thumbWrap: { width: THUMB, height: THUMB },
   thumb: { width: THUMB, height: THUMB, borderRadius: Radius.md },
   thumbX: {
@@ -294,5 +294,5 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     outlineStyle: 'none',
   } as object,
-  inputFocused: { borderColor: Colors.plum },
+  inputFocused: { borderColor: Colors.accent },
 });

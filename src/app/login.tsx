@@ -329,7 +329,7 @@ function PasswordForm({
         visible={forgotOpen}
         onClose={() => setForgotOpen(false)}
         icon="help-circle-outline"
-        tint={Colors.violet}
+        tint={Colors.slate}
         title={t('login.forgot')}
         message={t('login.forgotHelp')}
       />
@@ -338,7 +338,7 @@ function PasswordForm({
 }
 
 function TextLink({ icon, label, onPress, muted }: { icon: IconName; label: string; onPress: () => void; muted?: boolean }) {
-  const c = muted ? Colors.inkSoft : Colors.plum;
+  const c = muted ? Colors.inkSoft : Colors.accent;
   const [taps, tap] = usePlay();
   return (
     <PressableScale onPressIn={tap} onPress={onPress} hitSlop={12} style={styles.linkBtn}>
@@ -356,10 +356,10 @@ type FieldProps = TextInputProps & {
   ref?: React.Ref<TextInputInstance>;
 };
 
-/** Label above, one clean tall input with a leading icon. Focus = plum ring. */
+/** Label above, one clean tall input with a leading icon. Focus = accent ring. */
 function Field({ icon, label, right, invalid, ref, ...input }: FieldProps) {
   const [focused, setFocused] = useState(false);
-  const tone = invalid ? Colors.rose.fg : focused ? Colors.plum : Colors.inkFaint;
+  const tone = invalid ? Colors.rose.fg : focused ? Colors.accent : Colors.inkFaint;
   return (
     <View style={{ gap: Space.sm }}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -372,7 +372,7 @@ function Field({ icon, label, right, invalid, ref, ...input }: FieldProps) {
           autoCapitalize="none"
           autoCorrect={false}
           placeholderTextColor={Colors.inkFaint}
-          selectionColor={Colors.plum}
+          selectionColor={Colors.accent}
           style={styles.input}
           onFocus={(e) => {
             setFocused(true);
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.hairline,
   },
   fieldFocused: {
-    borderColor: Colors.plum,
+    borderColor: Colors.accent,
     boxShadow: `0 0 0 4px ${hexA(Colors.brand, 0.1)}`,
   } as object,
   fieldInvalid: {

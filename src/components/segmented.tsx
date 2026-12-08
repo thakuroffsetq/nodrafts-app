@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, fz, hexA, Radius, shadowSm, sz, Type } from '@/constants/theme';
+import { Colors, Font, fz, hexA, Radius, shadowSm, sz, Type } from '@/constants/theme';
 import { haptic } from '@/services/haptics';
 
 import { Icon } from './icon';
@@ -73,13 +73,13 @@ export function Segmented<T extends string>({
             accessibilityLabel={it.label}
             style={[styles.item, { height: h }]}>
             {it.lead ? <Text style={styles.lead}>{it.lead}</Text> : null}
-            {it.icon ? <Icon name={it.icon} size={sz(20)} color={active ? Colors.plum : Colors.inkFaint} play={active} /> : null}
+            {it.icon ? <Icon name={it.icon} size={sz(20)} color={active ? Colors.accent : Colors.inkFaint} play={active} /> : null}
             <Text style={[styles.label, compact && styles.labelCompact, active && styles.labelActive]} numberOfLines={1}>
               {it.label}
             </Text>
             {it.count !== undefined && !compact ? (
-              <View style={[styles.count, active && { backgroundColor: Colors.plumSoft }]}>
-                <Text style={[styles.countText, active && { color: Colors.plum }]}>{it.count}</Text>
+              <View style={[styles.count, active && { backgroundColor: Colors.accentSoft }]}>
+                <Text style={[styles.countText, active && { color: Colors.accent }]}>{it.count}</Text>
               </View>
             ) : null}
           </PressableScale>
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   pill: { position: 'absolute', left: PAD, top: PAD, borderRadius: Radius.pill, backgroundColor: Colors.white },
   item: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: sz(6), borderRadius: Radius.pill, paddingHorizontal: sz(6) },
   lead: { fontSize: fz(18) },
-  label: { ...Type.callout, fontFamily: 'Inter_600SemiBold', color: Colors.inkSoft, flexShrink: 1 },
+  label: { ...Type.callout, fontFamily: Font.semibold, color: Colors.inkSoft, flexShrink: 1 },
   labelCompact: { fontSize: fz(14), lineHeight: fz(18) },
   labelActive: { color: Colors.ink },
   count: {
@@ -106,5 +106,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...Type.caption, fontFamily: 'Inter_600SemiBold', color: Colors.inkSoft },
+  countText: { ...Type.caption, fontFamily: Font.semibold, color: Colors.inkSoft },
 });

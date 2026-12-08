@@ -15,7 +15,7 @@ const TRAVEL = W - THUMB - PAD * 2;
 
 /**
  * On/off toggle in the app's language — readable without words:
- * on  = plum (brand) pill, white ✓ on the left, thumb on the right
+ * on  = accent (brand blue) pill, white ✓ on the left, thumb on the right
  * off = soft grey pill, grey ✕ on the right, thumb on the left
  * The thumb carries little grip lines, springs across and gives a selection tick.
  */
@@ -48,8 +48,8 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
         style={[
           styles.track,
           {
-            backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.trackSoft, Colors.plum] }),
-            borderColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.line, Colors.plumDeep] }),
+            backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.trackSoft, Colors.accent] }),
+            borderColor: x.interpolate({ inputRange: [0, 1], outputRange: [Colors.line, Colors.accentDeep] }),
           },
         ]}>
         {/* ✓ shows on the left when on, ✕ on the right when off */}

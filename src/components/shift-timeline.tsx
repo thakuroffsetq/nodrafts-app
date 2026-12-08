@@ -67,7 +67,7 @@ export function ShiftChips({
     <View style={styles.chips}>
       {shifts.map((x) => {
         const h = hotelOf(x.hotelId);
-        const color = h?.brandColor ?? Colors.plum;
+        const color = h?.brandColor ?? Colors.accent;
         const s = toMin(x.start);
         const e = toMin(x.end);
         const done = nowMin !== undefined && e <= nowMin;
@@ -87,7 +87,7 @@ export function ShiftChips({
             ) : h ? (
               <HotelLogo hotel={h} size={sz(16)} round />
             ) : null}
-            <Text style={[styles.chipText, { color: dark ? (now ? Colors.plum : Colors.white) : color }, done && styles.chipDone]} numberOfLines={1}>
+            <Text style={[styles.chipText, { color: dark ? (now ? Colors.accent : Colors.white) : color }, done && styles.chipDone]} numberOfLines={1}>
               {fmtRange(x.start, x.end, lang)}
               {withName && h ? ` · ${shortName(h)}` : ''}
             </Text>
@@ -117,7 +117,7 @@ export function ShiftCard({
   onPress?: () => void;
 }) {
   const { t, lang } = useI18n();
-  const color = hotel?.brandColor ?? Colors.plum;
+  const color = hotel?.brandColor ?? Colors.accent;
   const s = toMin(shift.start);
   const e = toMin(shift.end);
   const done = nowMin !== undefined && e <= nowMin;
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   eventLogo: { borderRadius: sz(17), borderWidth: 2, borderColor: Colors.white },
   eventCheck: { width: sz(28), height: sz(28), borderRadius: sz(14), alignItems: 'center', justifyContent: 'center' },
   gap: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingLeft: sz(24), paddingVertical: Space.xs, minHeight: sz(44) },
-  gapRail: { position: 'absolute', left: sz(25), top: 0, bottom: 0, width: 2, borderRadius: 1, backgroundColor: Colors.plumLine },
+  gapRail: { position: 'absolute', left: sz(25), top: 0, bottom: 0, width: 2, borderRadius: 1, backgroundColor: Colors.accentLine },
   gapChip: {
     flexShrink: 1,
     flexDirection: 'row',

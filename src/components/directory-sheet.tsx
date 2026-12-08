@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontFamily: Font.regular, fontSize: fz(16), color: Colors.ink, height: '100%', outlineStyle: 'none' } as object,
   clear: { width: sz(22), height: sz(22), borderRadius: sz(11), backgroundColor: Colors.inkFaint, alignItems: 'center', justifyContent: 'center' },
   letterRow: { backgroundColor: Colors.bg, paddingTop: Space.md, paddingBottom: 4 },
-  letter: { ...Type.overline, color: Colors.plum },
+  letter: { ...Type.overline, color: Colors.accent },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: sz(64) },
   name: { ...Type.bodyStrong, color: Colors.ink },
   meta: { ...Type.caption, color: Colors.inkSoft },

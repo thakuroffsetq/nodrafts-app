@@ -158,7 +158,7 @@ export default function ChatListScreen() {
                       }}
                       style={styles.seeAll}>
                       <Text style={styles.seeAllText}>{t('chat.seeAll', { n: peopleHits.length })}</Text>
-                      <Icon name="chevron-right" size={sz(18)} color={Colors.plum} />
+                      <Icon name="chevron-right" size={sz(18)} color={Colors.accent} />
                     </PressableScale>
                   )}
                 </>
@@ -189,7 +189,7 @@ export default function ChatListScreen() {
                 style={[styles.compose, shadowSm]}
                 accessibilityRole="button"
                 accessibilityLabel={t('chat.newMessage')}>
-                <Icon name="compose" size={sz(22)} color={Colors.plum} play={composeTaps} />
+                <Icon name="compose" size={sz(22)} color={Colors.accent} play={composeTaps} />
               </PressableScale>
             }>
             <View style={[styles.search, shadowSm]}>
@@ -265,7 +265,7 @@ function Row({ thread, person, last, onPress }: { thread: ChatThread; person?: P
           </Text>
           {thread.pinned && <Icon name="pin" size={sz(13)} color={Colors.inkFaint} />}
           {thread.muted && <Icon name="bell-off" size={sz(13)} color={Colors.inkFaint} />}
-          <Text style={[styles.time, unread && { color: Colors.plum, fontFamily: Font.medium }]}>
+          <Text style={[styles.time, unread && { color: Colors.accent, fontFamily: Font.medium }]}>
             {thread.lastMessage ? relTime(thread.lastAt, lang, t('chat.now')) : ''}
           </Text>
         </View>
@@ -307,7 +307,7 @@ function PersonRow({ person, last, onPress }: { person: Person; last: boolean; o
         </Text>
       </View>
       <View style={styles.sayHi}>
-        <Icon name="send" size={sz(16)} color={Colors.plum} />
+        <Icon name="send" size={sz(16)} color={Colors.accent} />
       </View>
     </PressableScale>
   );
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: Colors.card,
   },
-  chipOn: { backgroundColor: Colors.plum },
+  chipOn: { backgroundColor: Colors.accent },
   chipText: { fontFamily: Font.medium, fontSize: fz(14), color: Colors.inkSoft },
   chipTextOn: { color: Colors.white },
   chipCount: {
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipCountOn: { backgroundColor: hexA(Colors.white, 0.22) },
-  chipCountHot: { backgroundColor: Colors.plum },
+  chipCountHot: { backgroundColor: Colors.accent },
   chipCountText: { fontFamily: Font.medium, fontSize: fz(11), color: Colors.inkSoft },
 
   group: { backgroundColor: Colors.card, borderRadius: Radius.lg, paddingHorizontal: Space.lg, marginBottom: Space.md },
@@ -393,14 +393,14 @@ const styles = StyleSheet.create({
     minWidth: sz(22),
     height: sz(22),
     borderRadius: sz(11),
-    backgroundColor: Colors.plum,
+    backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: sz(6),
   },
   badgeText: { fontFamily: Font.semibold, fontSize: fz(12), color: Colors.white },
-  sayHi: { width: sz(36), height: sz(36), borderRadius: Radius.md, backgroundColor: Colors.plumSoft, alignItems: 'center', justifyContent: 'center' },
+  sayHi: { width: sz(36), height: sz(36), borderRadius: Radius.md, backgroundColor: Colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   seeAll: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: sz(44), marginBottom: Space.md },
-  seeAllText: { fontFamily: Font.semibold, fontSize: fz(15), color: Colors.plum },
+  seeAllText: { fontFamily: Font.semibold, fontSize: fz(15), color: Colors.accent },
   empty: { ...Type.body, color: Colors.inkSoft, textAlign: 'center', marginTop: Space.xl },
 });

@@ -143,7 +143,7 @@ export function ShiftHotelGuard() {
           visible={askOpen}
           onClose={() => setAskOpen(false)}
           icon="map-marker-radius-outline"
-          tint={Colors.violet}
+          tint={Colors.slate}
           title={t('auto.title', { time: fmtTime(ask.shift.start), hotel: ask.to.name })}
           message={ask.minutes > 0 ? t('auto.started', { m: ask.minutes }) : t('auto.startsNow')}
           confirm={{
@@ -185,7 +185,7 @@ export function ShiftHotelGuard() {
       {toast && (
         <Appear key={toast.id} from="down" distance={14} style={[styles.toastWrap, { top: insets.top + Space.sm }]}>
           <View style={styles.toast} pointerEvents="none">
-            <Icon name="map-marker-check-outline" size={sz(18)} color={Colors.glowGreen} playOnMount />
+            <Icon name="map-marker-check-outline" size={sz(18)} color={Colors.green.fg} />
             <Text style={styles.toastText} numberOfLines={2}>
               {toast.text}
             </Text>
@@ -232,9 +232,11 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     paddingHorizontal: Space.lg,
     paddingVertical: Space.md,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.night,
-    boxShadow: `0 8px 24px ${hexA(Colors.shade, 0.25)}`,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.green.bg,
+    borderWidth: 1,
+    borderColor: Colors.green.border,
+    boxShadow: `0 6px 18px ${hexA(Colors.shade, 0.1)}`,
   } as object,
-  toastText: { flexShrink: 1, fontFamily: Font.semibold, fontSize: fz(14), color: Colors.white },
+  toastText: { flexShrink: 1, fontFamily: Font.semibold, fontSize: fz(14), color: Colors.green.fg },
 });

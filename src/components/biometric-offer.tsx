@@ -27,7 +27,7 @@ export function BiometricOffer() {
     <Sheet visible={visible} onClose={dismissBiometricOffer}>
       <View style={styles.center}>
         <View style={styles.badge}>
-          <Icon name={method?.icon ?? 'fingerprint'} size={sz(52)} color={Colors.plum} />
+          <Icon name={method?.icon ?? 'fingerprint'} size={sz(52)} color={Colors.accent} />
         </View>
         <Text style={styles.title}>{t('bio.enableTitle')}</Text>
         <Text style={styles.sub}>{t('bio.enableUse', { method: method ? t(method.name) : '' })}</Text>
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.plumLine,
+    borderColor: Colors.accentLine,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Space.md,

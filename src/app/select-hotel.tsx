@@ -35,7 +35,7 @@ export default function SelectHotelScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + Space.xxl, paddingBottom: insets.bottom + Space.xxl }]}>
         <View style={styles.inner}>
           <Appear from="down" distance={20} duration={500} style={styles.hero}>
-            <Illo name="map-pin" size={sz(104)} tint={Colors.violet} />
+            <Illo name="map-pin" size={sz(104)} tint={Colors.slate} />
           </Appear>
           <Text style={styles.title}>{t('hotel.title')}</Text>
           <Text style={styles.sub}>{t('hotel.sub')}</Text>

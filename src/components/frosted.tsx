@@ -55,7 +55,7 @@ export function Frosted({
             StyleSheet.absoluteFill,
             {
               opacity: opacity ?? 1,
-              // modest saturation so colourful content (e.g. the plum Today card) blurs to a calm neutral, not a vivid smear
+              // modest saturation so colourful content (e.g. the Today card) blurs to a calm neutral, not a vivid smear
               backgroundColor: tint(0.74),
               backdropFilter: 'blur(24px) saturate(1.2)',
               WebkitBackdropFilter: 'blur(24px) saturate(1.2)',
