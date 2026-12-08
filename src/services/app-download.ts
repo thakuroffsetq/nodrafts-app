@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
  * Update: build the APK, copy it to public/downloads/noDrafts.apk, bump APK_MB if it changed, push.
  */
 export const APK_URL = '/downloads/noDrafts.apk';
-export const APK_MB = 41;
+export const APK_MB = 39;
 
 /** Offer the download only on the web, and not on iPhone/iPad (they can't install an Android app). */
 export function canOfferApk() {
