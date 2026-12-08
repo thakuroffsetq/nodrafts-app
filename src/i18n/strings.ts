@@ -193,6 +193,10 @@ const en = {
   'schedule.dayDetails': 'Tap to see the day',
   'schedule.viewAll': 'View all {n}',
   'schedule.showLess': 'Show less',
+  'schedule.openMonth': 'Open the month calendar',
+  'schedule.workDays': '{n} work days',
+  'schedule.backToToday': 'Back to this month',
+  'schedule.monthHint': 'Tap a day to see its week',
 
   // chat
   'chat.title': 'Chat',
@@ -443,6 +447,10 @@ const es: Record<StringKey, string> = {
   'schedule.dayDetails': 'Toca para ver el día',
   'schedule.viewAll': 'Ver los {n}',
   'schedule.showLess': 'Ver menos',
+  'schedule.openMonth': 'Abrir el calendario del mes',
+  'schedule.workDays': '{n} días de trabajo',
+  'schedule.backToToday': 'Volver a este mes',
+  'schedule.monthHint': 'Toca un día para ver su semana',
 
   'chat.title': 'Chat',
   'chat.search': 'Buscar',

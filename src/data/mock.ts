@@ -98,7 +98,8 @@ export function buildShifts(today = new Date()): Shift[] {
     const iso = toISODate(d);
     out.push({ id: `s-${iso}-${start}`, hotelId, date: iso, start, end });
   };
-  for (let i = -10; i <= 17; i++) {
+  for (let i = -45; i <= 60; i++) {
+    // ~6 weeks back and 2 months ahead, so the month calendar has something to show
     const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
     const dow = d.getDay();
     if (i === 0) {

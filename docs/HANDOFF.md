@@ -78,7 +78,7 @@ Tabs per role come from `src/config/roles.ts` (`ROLE_TABS`). Housekeepers see al
   All with counts; a two-column grid of room cards, each washed in its stage colour with a white
   status chip ("Do first" in rose when urgent). Pull to refresh.
 - **Room page** (`room/[id].tsx`): the core screen. Below.
-- **Schedule** (`(tabs)/schedule.tsx`): the week, one colour per hotel, Today highlighted, `‹ This week ›`.
+- **Schedule** (`(tabs)/schedule.tsx`): the week, one colour per hotel, Today highlighted, `‹ This week ›`. Tap the week title for the month calendar (`components/month-sheet.tsx`): dots per shift in hotel colours, tap a day to jump to its week.
 - **Chat** (`(tabs)/chat.tsx`, `chat/[id].tsx`): threads, search, filters, staff directory, read ticks.
 - **Me** (`(tabs)/profile.tsx`): language (stays here, decided 2026-12-08), hotel, phone unlock,
   Android app download, help, policies, log out.

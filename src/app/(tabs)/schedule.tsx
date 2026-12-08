@@ -7,6 +7,7 @@ import { Appear } from '@/components/motion';
 import { PressableScale } from '@/components/pressable-scale';
 import { usePlay } from '@/components/use-play';
 import { ScreenHeader } from '@/components/screen-header';
+import { MonthSheet } from '@/components/month-sheet';
 import { DayShiftsSheet, fmtDur, ShiftCard, toMin } from '@/components/shift-timeline';
 import { Bone, ListSkeleton, Shimmer } from '@/components/skeleton';
 import { stickyScroll } from '@/components/sticky-bar';
@@ -72,6 +73,16 @@ export default function ScheduleScreen() {
   // tap a day → its shifts in a sheet (the day is kept while the sheet animates closed)
   const [sheetDay, setSheetDay] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // tap "This week" → the whole month; tap a day there → jump to its week
+  const [monthOpen, setMonthOpen] = useState(false);
+  const pickDay = (d: Date) => {
+    haptic.select();
+    const weekStartOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate() - x.getDay());
+    const offset = Math.round((weekStartOf(d).getTime() - weekStartOf(today).getTime()) / (7 * 86_400_000));
+    setDir(offset < weekOffset ? 'left' : 'right');
+    setWeekOffset(offset);
+    setMonthOpen(false);
+  };
   // busy days show 2 shift cards, "View all" unfolds the rest in place
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const toggleDay = (iso: string) => {
@@ -121,7 +132,8 @@ export default function ScheduleScreen() {
     return Math.round(((eh * 60 + em - sh * 60 - sm) / 60) * 10) / 10;
   };
 
-  const weekLabel: StringKey = weekOffset === 0 ? 'schedule.thisWeek' : weekOffset > 0 ? 'schedule.nextWeek' : 'schedule.lastWeek';
+  // farther weeks (reachable from the month calendar) are named by their dates, not "Next week"
+  const weekLabel: StringKey | null = weekOffset === 0 ? 'schedule.thisWeek' : weekOffset === 1 ? 'schedule.nextWeek' : weekOffset === -1 ? 'schedule.lastWeek' : null;
   const weekTotal = days.reduce((sum, d) => sum + shiftsOn(toISODate(d)).reduce((a, x) => a + hours(x), 0), 0);
   const fmtDay = (d: Date) => d.toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' });
 
@@ -156,12 +168,23 @@ export default function ScheduleScreen() {
         accessibilityLabel="Previous week">
         <Icon name="chevron-left" size={sz(26)} color={Colors.ink} play={prevTaps} />
       </PressableScale>
-      <View style={{ alignItems: 'center', gap: 2 }}>
-        <Text style={styles.weekLabel}>{t(weekLabel)}</Text>
+      <PressableScale
+        onPress={() => {
+          haptic.tap();
+          setMonthOpen(true);
+        }}
+        style={styles.weekTitle}
+        accessibilityRole="button"
+        accessibilityLabel={t('schedule.openMonth')}>
+        <View style={styles.weekLabelRow}>
+          <Text style={styles.weekLabel}>{weekLabel ? t(weekLabel) : `${fmtDay(days[0])} – ${fmtDay(days[6])}`}</Text>
+          <Icon name="chevron-down" size={sz(18)} color={Colors.inkSoft} strokeWidth={2.4} />
+        </View>
         <Text style={styles.weekSub}>
-          {fmtDay(days[0])} – {fmtDay(days[6])} · {t('schedule.hours', { h: weekTotal })}
+          {weekLabel ? `${fmtDay(days[0])} – ${fmtDay(days[6])} · ` : ''}
+          {t('schedule.hours', { h: weekTotal })}
         </Text>
-      </View>
+      </PressableScale>
       <PressableScale
         onPressIn={nextTap}
         onPress={() => {
@@ -293,6 +316,15 @@ export default function ScheduleScreen() {
         {/* thin soft edge only: a deep fade would wash out the first day of the week under the pinned switcher */}
         <Frosted fade="bottom" fadePx={PANEL_FADE + 4} opacity={panelIn} style={[styles.panel, { height: insets.top + PIN_TOP + WEEK_H + sz(10) + PANEL_FADE }]} />
 
+        <MonthSheet
+          visible={monthOpen}
+          onClose={() => setMonthOpen(false)}
+          today={today}
+          weekStart={days[0]}
+          shifts={shifts}
+          hotels={hotels}
+          onPickDay={pickDay}
+        />
         <DayShiftsSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} title={sheetTitle} shifts={sheetShifts} hotelOf={hotelOf} fmtTime={fmtTime} />
         {weekPinned && (
           // full-width layer that centres the switcher in the same column as the page (wide screens / web)
@@ -313,6 +345,8 @@ const styles = StyleSheet.create({
 
   weekBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: { width: sz(52), height: sz(52), borderRadius: Radius.md, backgroundColor: Colors.card, alignItems: 'center', justifyContent: 'center' },
+  weekTitle: { alignItems: 'center', gap: 2, paddingHorizontal: Space.sm, paddingVertical: sz(4), borderRadius: Radius.md },
+  weekLabelRow: { flexDirection: 'row', alignItems: 'center', gap: sz(4) },
   weekLabel: { ...Type.headline, color: Colors.ink },
   weekSub: { ...Type.caption, color: Colors.inkSoft },
 
