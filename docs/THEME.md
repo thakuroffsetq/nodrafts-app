@@ -105,7 +105,7 @@ A white chip with the stage word in the stage `fg` colour and its line icon, on 
 
 - **Notice** (inside a screen): tint fill, 1px tint border, `radius-lg`, 12/16 padding, 20px icon in the tint's `fg`, text in `ink`.
 - **Toast** (after an action, hides itself after 2–4 seconds): the success tint, a `shadow-sm`, `radius-lg`, 52 tall. Never a dark bar.
-- **Undo bar** (8 seconds after Start): white, hairline border, `Undo` as a soft accent button; a 3px accent line along the bottom drains as the countdown.
+- **Undo bar** (8 seconds after Start): white, hairline border, `Undo` as a soft accent button; a soft blue fill (`brand-100`) behind the text is the countdown, shrinking right to left over 8 seconds.
 - **Confirm sheet** for anything destructive: title, one sentence, a primary (or danger) button, and Go back.
 
 ## The checklist

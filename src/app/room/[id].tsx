@@ -381,7 +381,7 @@ function FactBar({ facts }: { facts: FactItem[] }) {
 
 const UNDO_MS = 8000;
 
-/** White bar: "Cleaning started  [↶ Undo]". A thin accent line along the bottom drains right → left as the countdown. */
+/** White bar: "Cleaning started  [↶ Undo]". A soft blue fill behind the text is the countdown: it shrinks right → left. */
 function UndoBar({ label, action, onUndo }: { label: string; action: string; onUndo: () => void }) {
   const [left] = useState(() => new Animated.Value(1));
   const [taps, tap] = usePlay();
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accentSoft,
   },
   undoBtnText: { fontFamily: Font.semibold, fontSize: fz(16), color: Colors.accent },
-  undoFill: { position: 'absolute', left: 0, bottom: 0, height: 3, backgroundColor: Colors.accent },
+  undoFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: Colors.accentWash },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -102,7 +102,7 @@ tag. Before Start, the list is faded with "Tap Start to begin".
 | Do not disturb | `Report` · **Guest is OK now** |
 | Ready | `Report` · **Clean again** |
 
-- **Start** shows an 8-second Undo bar (white, blue Undo, a thin blue countdown line). Undo puts the
+- **Start** shows an 8-second Undo bar (white, blue Undo; a soft blue fill behind it shrinks as the countdown). Undo puts the
   room back to To clean as if Start never happened.
 - **Stop** is a quiet tile, always confirmed: "Stop cleaning? Room 204 goes back to To clean. The
   timer is removed."

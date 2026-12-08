@@ -36,6 +36,7 @@ export const Colors = {
   accentBright: Brand[500],
   accentSoft: Brand[50],
   accentLine: Brand[200],
+  accentWash: Brand[100], // the Undo bar's countdown fill
 
   // canvas (product page "ink" neutrals)
   bg: '#F6F8FB', // ink-50
