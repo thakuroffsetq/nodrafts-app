@@ -12,8 +12,9 @@ import { I18nProvider, useI18n } from '@/i18n';
 import { AppProvider, useApp } from '@/state/app-context';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-// the launch screen fades into the app when it's hidden (components/splash-overlay)
-SplashScreen.setOptions({ fade: true, duration: 250 });
+// the launch screen hands over to the animated opening screen, which draws the same first frame
+// (components/splash-overlay), so a short crossfade is enough
+SplashScreen.setOptions({ fade: true, duration: 150 });
 
 // Web: hide browser scrollbars everywhere (touch/trackpad/wheel scrolling still works).
 if (typeof document !== 'undefined' && !document.getElementById('nd-no-scrollbars')) {
@@ -72,7 +73,7 @@ function RootStack() {
         </Stack.Protected>
       </Stack>
       <BiometricOffer />
-      <SplashOverlay ready={ready && fontsReady && boot !== 'loading'} />
+      <SplashOverlay ready={ready && fontsReady && boot !== 'loading'} fontsReady={fontsReady} />
     </View>
   );
 }

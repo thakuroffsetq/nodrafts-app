@@ -23,9 +23,10 @@
         flex: 1;
       }
     </style>
-    <!-- Launch splash: visible from the very first frame, for exactly as long as the app takes to load.
-         The app fades it out when it's ready (components/splash-overlay.tsx). Brand colour follows the
-         saved colour theme (plum by default, noDrafts blue for 'navy'). -->
+    <!-- Opening screen: plain HTML + CSS, so it runs from the very first frame (before the JavaScript has
+         downloaded). The logo builds itself: the "!" stem draws down, dots swirl and gather into the "!" dot,
+         the D slides out, then "noDrafts" letter by letter. When the app is ready it zooms towards you and
+         fades (components/splash-overlay.tsx, which also has the phone version: keep the timings in step). -->
     <style id="nd-splash-style">
       #nd-splash {
         position: fixed;
@@ -34,22 +35,125 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
+        overflow: hidden;
         background: #2559C7;
-        transition: opacity 260ms ease;
       }
       #nd-splash.nd-hide {
-        opacity: 0;
         pointer-events: none;
+        animation: nd-fade 560ms cubic-bezier(0.32, 0, 0.67, 0) both;
       }
-      #nd-splash svg {
-        height: 36px;
-        width: auto;
+      #nd-splash.nd-hide .nd-stage {
+        animation: nd-zoom 560ms cubic-bezier(0.32, 0, 0.67, 0) both;
       }
-      #nd-splash span {
+      #nd-splash.nd-hide .nd-word {
+        animation: nd-out 230ms linear both;
+      }
+      /* background: one timeline with the logo (src/components/splash-timeline.ts) */
+      #nd-splash .nd-back {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, #2559C7, #1E3D82);
+        animation: nd-in 700ms cubic-bezier(0.33, 1, 0.68, 1) both;
+      }
+      #nd-splash.nd-hide .nd-back {
+        transform: scale(1.25);
+        transition: transform 560ms cubic-bezier(0.32, 0, 0.67, 0);
+      }
+      #nd-splash .nd-bloom,
+      #nd-splash .nd-field {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #nd-splash .nd-bloom {
+        background: radial-gradient(circle at 50% 46%, rgba(91, 144, 230, 0.4), rgba(91, 144, 230, 0) 45vmax);
+        animation: nd-charge 900ms 340ms cubic-bezier(0.65, 0, 0.35, 1) both;
+      }
+      @keyframes nd-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes nd-charge { from { opacity: 0.5; } to { opacity: 1; } }
+      #nd-splash .nd-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #nd-splash .nd-mark {
+        position: relative;
+        width: 132px;
+        height: 84.52px;
+      }
+      #nd-splash .nd-piece {
+        position: absolute;
+      }
+      #nd-splash .nd-piece svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #nd-splash .nd-stem {
+        left:0px;top:0px;width:22.61px;height:55.31px;
+        transform-origin: top;
+        animation: nd-stem 420ms 120ms cubic-bezier(0.65, 0, 0.35, 1) both;
+      }
+      #nd-splash .nd-orbit {
+        position: absolute;
+        left: -34.7px;
+        top: 27.57px;
+        width: 92px;
+        height: 92px;
+        animation:
+          nd-spin 900ms 340ms cubic-bezier(0.65, 0, 0.35, 1) both,
+          nd-orbs 970ms 340ms linear both;
+      }
+      #nd-splash .nd-orbit i {
+        position: absolute;
+        left: 46px;
+        top: 46px;
+        width: 0;
+        height: 0;
+      }
+      #nd-splash .nd-orbit b {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        animation: nd-gather 480ms 760ms cubic-bezier(0.32, 0, 0.67, 0) both;
+      }
+      #nd-splash .nd-dot {
+        left:0px;top:62.61px;width:22.61px;height:21.91px;
+        animation: nd-pop 340ms 1180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      #nd-splash .nd-d {
+        left:36.14px;top:0px;width:95.86px;height:84.52px;
+        overflow: hidden;
+      }
+      #nd-splash .nd-d svg {
+        animation: nd-slide 520ms 1380ms cubic-bezier(0.33, 1, 0.68, 1) both;
+      }
+      #nd-splash .nd-word {
+        display: flex;
+        margin-top: 16px;
         color: #fff;
-        font: 700 32px/1 Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font: 700 30px/34px Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         letter-spacing: -0.8px;
+      }
+      #nd-splash .nd-word span {
+        animation: nd-letter 360ms cubic-bezier(0.33, 1, 0.68, 1) both;
+      }
+      @keyframes nd-stem { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+      @keyframes nd-spin { from { transform: rotate(0deg); } to { transform: rotate(450deg); } }
+      @keyframes nd-orbs { 0% { opacity: 0; } 27% { opacity: 1; } 83.5% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes nd-gather { from { transform: translateX(46px) scale(1); } to { transform: translateX(0) scale(0.6); } }
+      @keyframes nd-pop { from { transform: scale(0); } to { transform: scale(1); } }
+      @keyframes nd-slide { 0% { transform: translateX(-100%); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+      @keyframes nd-letter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes nd-zoom { from { transform: scale(1); } to { transform: scale(2.6); } }
+      @keyframes nd-fade { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes nd-out { to { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #nd-splash, #nd-splash * { animation: none !important; }
+        #nd-splash .nd-orbit { display: none; }
+        #nd-splash.nd-hide { opacity: 0; transition: opacity 300ms ease; }
       }
     </style>
     <script>
@@ -70,11 +174,86 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="nd-splash" aria-label="noDrafts">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="152 134 379.5 243" aria-hidden="true">
-        <path fill="#fff" d="M 424.31 375.46 C414.67,376.73 399.67,377.00 340.04,376.98 C271.61,376.96 267.27,376.85 263.42,375.10 C262.15,374.52 261.09,374.26 260.21,373.71 C255.97,371.04 255.97,361.62 256.01,277.08 C256.01,270.18 256.01,262.78 256.01,254.85 C256.03,168.47 256.31,142.96 257.26,141.10 C257.94,139.77 259.77,137.75 261.32,136.60 C264.14,134.51 264.50,134.50 343.32,134.50 C414.20,134.50 423.46,134.68 431.64,136.23 C460.73,141.74 483.37,154.28 501.32,174.83 C521.23,197.62 531.22,223.91 531.42,254.00 C531.52,268.80 530.75,275.27 527.43,287.92 C514.96,335.41 475.71,368.72 424.31,375.46 ZM 322.25 311.85 C323.22,312.83 334.08,313.04 371.50,312.80 L 419.50 312.50 L 428.17 309.40 C453.41,300.36 468.72,277.17 466.68,251.07 C464.80,227.12 449.24,208.24 425.20,200.74 C418.89,198.77 415.73,198.63 371.20,198.25 C335.37,197.94 323.54,198.14 322.45,199.05 C321.22,200.07 321.00,208.52 321.00,255.42 C321.00,298.23 321.28,310.88 322.25,311.85 ZM 216.76 213.25 L 216.50 292.50 L 152.00 293.03 L 152.00 134.00 L 217.01 134.00 ZM 217.00 314.00 L 217.00 377.00 L 152.00 377.00 L 152.00 314.00 Z" />
-      </svg>
-      <span>noDrafts</span>
+      <div class="nd-back" aria-hidden="true">
+        <div class="nd-bloom"></div>
+        <canvas class="nd-field"></canvas>
+      </div>
+      <div class="nd-stage">
+        <div class="nd-mark">
+          <div class="nd-piece nd-stem"><svg viewBox="152 134 65.01 159.03" aria-hidden="true"><path fill="#fff" d="M 216.76 213.25 L 216.50 292.50 L 152.00 293.03 L 152.00 134.00 L 217.01 134.00 Z"/></svg></div>
+          <div class="nd-orbit"><i style="transform:rotate(0deg)"><b style="width:7px;height:7px;margin:-3.5px;opacity:1"></b></i><i style="transform:rotate(52deg)"><b style="width:4px;height:4px;margin:-2.0px;opacity:0.7"></b></i><i style="transform:rotate(103deg)"><b style="width:6px;height:6px;margin:-3.0px;opacity:0.9"></b></i><i style="transform:rotate(155deg)"><b style="width:5px;height:5px;margin:-2.5px;opacity:0.8"></b></i><i style="transform:rotate(206deg)"><b style="width:7px;height:7px;margin:-3.5px;opacity:1"></b></i><i style="transform:rotate(258deg)"><b style="width:4px;height:4px;margin:-2.0px;opacity:0.7"></b></i><i style="transform:rotate(309deg)"><b style="width:6px;height:6px;margin:-3.0px;opacity:0.9"></b></i></div>
+          <div class="nd-piece nd-dot"><svg viewBox="152 314 65 63" aria-hidden="true"><path fill="#fff" d="M 217.00 314.00 L 217.00 377.00 L 152.00 377.00 L 152.00 314.00 Z"/></svg></div>
+          <div class="nd-piece nd-d"><svg viewBox="255.9 134 275.6 243" aria-hidden="true"><path fill="#fff" d="M 424.31 375.46 C414.67,376.73 399.67,377.00 340.04,376.98 C271.61,376.96 267.27,376.85 263.42,375.10 C262.15,374.52 261.09,374.26 260.21,373.71 C255.97,371.04 255.97,361.62 256.01,277.08 C256.01,270.18 256.01,262.78 256.01,254.85 C256.03,168.47 256.31,142.96 257.26,141.10 C257.94,139.77 259.77,137.75 261.32,136.60 C264.14,134.51 264.50,134.50 343.32,134.50 C414.20,134.50 423.46,134.68 431.64,136.23 C460.73,141.74 483.37,154.28 501.32,174.83 C521.23,197.62 531.22,223.91 531.42,254.00 C531.52,268.80 530.75,275.27 527.43,287.92 C514.96,335.41 475.71,368.72 424.31,375.46 ZM 322.25 311.85 C323.22,312.83 334.08,313.04 371.50,312.80 L 419.50 312.50 L 428.17 309.40 C453.41,300.36 468.72,277.17 466.68,251.07 C464.80,227.12 449.24,208.24 425.20,200.74 C418.89,198.77 415.73,198.63 371.20,198.25 C335.37,197.94 323.54,198.14 322.45,199.05 C321.22,200.07 321.00,208.52 321.00,255.42 C321.00,298.23 321.28,310.88 322.25,311.85 Z"/></svg></div>
+        </div>
+        <div class="nd-word"><span style="animation-delay:1680ms">n</span><span style="animation-delay:1720ms">o</span><span style="animation-delay:1760ms">D</span><span style="animation-delay:1800ms">r</span><span style="animation-delay:1840ms">a</span><span style="animation-delay:1880ms">f</span><span style="animation-delay:1920ms">t</span><span style="animation-delay:1960ms">s</span></div>
+      </div>
     </div>
+    <script>
+      // The dot grid behind the logo, on the same timeline (src/components/splash-timeline.ts) and with the
+      // same numbers as the phone version (src/components/splash-backdrop.tsx): fades in with the stem,
+      // a pulse ripples out when the "!" dot pops (1180 ms), and a light band crosses the logo as the D
+      // slides out (enters at 840 ms, then every 3 s while the app loads).
+      (function () {
+        var splash = document.getElementById('nd-splash');
+        var cv = splash.querySelector('.nd-field');
+        var ctx = cv.getContext && cv.getContext('2d');
+        if (!ctx) return;
+        var GRID = 22, ANGLE = (-24 * Math.PI) / 180, BAND_W = 340;
+        var PULSE_AT = 1180, PULSE_MS = 900, SWEEP_AT = 840, SWEEP_MS = 1600, SWEEP_PAUSE = 1400;
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var w, h, D;
+        function size() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = splash.clientWidth; h = splash.clientHeight;
+          D = Math.ceil(Math.hypot(w, h)) + GRID * 2;
+          cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function inOutQuad(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+        function outCubic(x) { return 1 - Math.pow(1 - x, 3); }
+        function draw(t) {
+          var dpr = cv.width / w;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(ANGLE);
+          var travel = D / 2 + BAND_W / 2, X = null, R = null, pf = 0;
+          if (!still && t >= SWEEP_AT) {
+            var tt = (t - SWEEP_AT) % (SWEEP_MS + SWEEP_PAUSE);
+            X = -travel + 2 * travel * inOutQuad(Math.min(1, tt / SWEEP_MS));
+          }
+          if (!still && t >= PULSE_AT && t < PULSE_AT + PULSE_MS) {
+            var p = (t - PULSE_AT) / PULSE_MS;
+            R = Math.max(1, outCubic(p) * (D / 2));
+            pf = p < 0.13 ? p / 0.13 : (1 - p) / 0.87;
+          }
+          ctx.fillStyle = '#fff';
+          for (var gx = -D / 2 + GRID / 2; gx < D / 2; gx += GRID) {
+            var ib = X === null ? 0 : Math.exp(-Math.pow((gx - X) / 110, 2));
+            for (var gy = -D / 2 + GRID / 2; gy < D / 2; gy += GRID) {
+              var i = ib;
+              if (R !== null) {
+                var r = Math.hypot(gx, gy);
+                if (r < R) i = Math.max(i, pf * (0.35 + 0.65 * Math.exp(-Math.pow((R - r) / 90, 2))) * 0.85);
+              }
+              ctx.globalAlpha = 0.18 + 0.52 * i;
+              ctx.beginPath();
+              ctx.arc(gx, gy, 0.9 + 0.7 * i, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+        size();
+        window.addEventListener('resize', function () { size(); if (still) draw(0); });
+        if (still) { draw(0); return; }
+        (function frame(now) {
+          if (!splash.isConnected) return; // the app removed the splash: stop
+          draw(now);
+          requestAnimationFrame(frame);
+        })(performance.now());
+      })();
+    </script>
     <script>
       document.getElementById('nd-splash').style.background = window.__ndSplashColor || '#2559C7';
     </script>

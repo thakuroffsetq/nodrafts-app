@@ -71,7 +71,8 @@ Splash ─► Login ─► (Hotel picker, only if more than one hotel) ─► Ta
 
 Tabs per role come from `src/config/roles.ts` (`ROLE_TABS`). Housekeepers see all four.
 
-- **Splash and login** (`login.tsx`, `splash-overlay.tsx`): blue splash with the logo; language
+- **Splash and login** (`login.tsx`, `splash-overlay.tsx`): blue opening screen with a logo that
+  builds itself and zooms into the app (web version is CSS in `public/index.html`; keep the timings in step); language
   flags; email + password; Face ID / fingerprint offered after the first login.
 - **Hotel picker** (`select-hotel.tsx`): only for people with several hotels; "Find my hotel" (GPS).
 - **Rooms** (`(tabs)/rooms.tsx`): hotel name (tap to switch), date, greeting; filters To do · Ready ·

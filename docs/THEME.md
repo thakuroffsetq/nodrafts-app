@@ -133,6 +133,10 @@ Lucide line icons only, 2px stroke, in `ink-soft` by default, `accent` when acti
 - Fades and position changes: 160–300ms, ease-out.
 - A tick fades and grows from 60% to 100% in 160ms. Nothing slides around or dissolves.
 - No success celebrations: Done goes straight back to the Rooms list.
+- Opening screen (the one exception, about 2.4 seconds): the logo builds itself. The "!" stem draws down,
+  small dots swirl and gather into the "!" dot, the D slides out, "noDrafts" types in letter by letter. Behind
+  it, a fine tilted grid of tiny dots follows the same beats: a pulse ripples out when the "!" dot lands and
+  a band of light crosses the logo as the D slides out (timeline: `src/components/splash-timeline.ts`). When the app is ready it zooms towards you into the app.
 - Everything respects the phone's "reduce motion" setting.
 
 ## Do and don't
@@ -140,7 +144,7 @@ Lucide line icons only, 2px stroke, in `ink-soft` by default, `accent` when acti
 - **Do** keep a screen to white cards on `bg`, one stage colour, and one blue button.
 - **Do** pair every colour with a word or icon.
 - **Don't** add new colours. If something needs emphasis, use weight, size or the accent.
-- **Don't** use dark surfaces, gradients, glows, neon green or bright red.
+- **Don't** use dark surfaces, gradients, glows, neon green or bright red (the opening screen's soft light is the only glow).
 - **Don't** use `ink-faint` for anything people need to read.
 
 ## In the code
